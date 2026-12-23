@@ -3,6 +3,7 @@
 # Validates topology first, then tests gateway reachability and blocked inter-zone traffic.
 # Temporary IPv4 forwarding is enabled only inside aeg-fw, and only after those checks pass.
 # Cleanup traps restore forwarding on EXIT, SIGINT, and SIGTERM. SIGKILL cannot be trapped.
+# Refuses to run when a firewall policy is already loaded in aeg-fw.
 
 set -euo pipefail
 
@@ -183,6 +184,20 @@ restore_fw_forwarding() {
   return 0
 }
 
+# Baseline forwarding checks are invalid after a firewall policy is loaded.
+refuse_if_firewall_loaded() {
+  local ruleset
+
+  if ! command -v nft >/dev/null 2>&1; then
+    fail "Cannot confirm whether a firewall policy is loaded: nft is missing."
+  fi
+
+  ruleset="$(inspect ip netns exec "${NS_FW}" nft list ruleset)"
+  if [[ -n "${ruleset//[$' \t\r\n']/}" ]]; then
+    fail "A firewall policy is loaded in ${NS_FW}. Refusing to run the Day 2 baseline tests."
+  fi
+}
+
 verify_fw_forwarding_disabled() {
   local ipv4
   if ! namespace_matches_record "${NS_FW}"; then
@@ -268,9 +283,10 @@ expect_ping_loss() {
 main() {
   require_linux
   require_root
-  require_commands uname ip ping cat awk basename sort sysctl readlink stat tr
+  require_commands uname ip ping cat awk basename sort sysctl readlink stat tr nft
   check_isolated_host
   require_recorded_lab_complete
+  refuse_if_firewall_loaded
 
   trap on_exit EXIT
   trap 'on_signal SIGINT' INT

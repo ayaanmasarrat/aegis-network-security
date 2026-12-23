@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Aegis Day 2 lab teardown.
 # Deletes a namespace only after the root-controlled state record and live identity match.
+# Preflights every recorded existing namespace before deleting any.
 # Does not delete resources based on names alone.
+# Does not kill processes.
 # Does not change host interfaces, host routes, host forwarding, or host firewall rules.
 
 set -euo pipefail
@@ -10,10 +12,55 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lab/common.sh
 source "${SCRIPT_DIR}/common.sh"
 
+add_remaining() {
+  local ns="$1"
+  local existing
+  for existing in "${remaining[@]+"${remaining[@]}"}"; do
+    [[ -z "${existing}" ]] && continue
+    if [[ "${existing}" == "${ns}" ]]; then
+      return 0
+    fi
+  done
+  remaining+=("${ns}")
+}
+
+# Inspect every recorded namespace before any deletion.
+# Abort on identity mismatch, running processes, or inspection failure.
+preflight_recorded_namespaces() {
+  local ns current recorded pids
+
+  for ns in "${!STATE_IDS[@]}"; do
+    if ! namespace_exists "${ns}"; then
+      log "Recorded namespace ${ns} is already gone."
+      continue
+    fi
+
+    recorded="${STATE_IDS[${ns}]}"
+    if ! current="$(ip netns exec "${ns}" readlink /proc/self/ns/net)"; then
+      fail "Could not read the identity of namespace ${ns}. Aborting before deleting any namespace. Ownership record preserved at ${STATE_FILE}."
+    fi
+    if [[ ! "${current}" =~ ^net:\[[0-9]+\]$ ]]; then
+      fail "Unexpected identity format for namespace ${ns}: ${current}. Aborting before deleting any namespace. Ownership record preserved at ${STATE_FILE}."
+    fi
+    if [[ "${current}" != "${recorded}" ]]; then
+      fail "Namespace ${ns} exists but does not match the recorded identity. Ownership is uncertain. Aborting before deleting any namespace. Ownership record preserved at ${STATE_FILE}."
+    fi
+
+    if ! pids="$(ip netns pids "${ns}")"; then
+      fail "Could not inspect processes in namespace ${ns}. Aborting before deleting any namespace. Ownership record preserved at ${STATE_FILE}."
+    fi
+    if [[ -n "${pids//[$' \t\r\n']/}" ]]; then
+      printf 'Processes still running in namespace %s:\n%s\n' "${ns}" "${pids}" >&2
+      fail "Namespace ${ns} still has running processes. Aborting before deleting any namespace. Do not kill processes automatically. Ownership record preserved at ${STATE_FILE}."
+    fi
+  done
+}
+
 # Keep the ownership record for any namespace that could not be removed.
+# Each remaining namespace is written at most once.
 delete_verified_namespaces() {
-  local ns
-  local remaining=()
+  local ns current recorded
+  remaining=()
 
   for ns in "${!STATE_IDS[@]}"; do
     if ! namespace_exists "${ns}"; then
@@ -22,14 +69,21 @@ delete_verified_namespaces() {
       continue
     fi
 
-    if ! namespace_matches_record "${ns}"; then
-      remaining+=("${ns}")
-      # Keep any namespaces not yet examined, plus this uncertain one.
+    recorded="${STATE_IDS[${ns}]}"
+    if ! current="$(ip netns exec "${ns}" readlink /proc/self/ns/net)"; then
+      add_remaining "${ns}"
       local other
       for other in "${!STATE_IDS[@]}"; do
-        if [[ "${other}" != "${ns}" ]]; then
-          remaining+=("${other}")
-        fi
+        add_remaining "${other}"
+      done
+      write_state_file "partial" "${remaining[@]}"
+      fail "Could not re-check the identity of namespace ${ns}. Ownership is uncertain. State preserved at ${STATE_FILE}."
+    fi
+    if [[ "${current}" != "${recorded}" ]]; then
+      add_remaining "${ns}"
+      local other
+      for other in "${!STATE_IDS[@]}"; do
+        add_remaining "${other}"
       done
       write_state_file "partial" "${remaining[@]}"
       fail "Namespace ${ns} exists but does not match the recorded identity. Ownership is uncertain. State preserved at ${STATE_FILE}."
@@ -40,7 +94,7 @@ delete_verified_namespaces() {
       unset "STATE_IDS[${ns}]"
     else
       printf 'ERROR: failed to delete namespace %s.\n' "${ns}" >&2
-      remaining+=("${ns}")
+      add_remaining "${ns}"
     fi
   done
 
@@ -59,6 +113,7 @@ main() {
   load_verified_state
 
   before="$(host_network_snapshot)"
+  preflight_recorded_namespaces
   delete_verified_namespaces
 
   after="$(host_network_snapshot)"

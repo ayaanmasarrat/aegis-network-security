@@ -1,6 +1,6 @@
-# Aegis architecture (Day 2)
+# Aegis architecture
 
-This document describes the isolated lab topology used by Aegis. Day 2 covers namespace wiring and a controlled forwarding baseline. nftables policy and the Python analyzer are out of scope for this milestone.
+This document describes the isolated lab topology used by Aegis. Day 2 covers namespace wiring and a controlled forwarding baseline. Day 3 adds an nftables policy loaded only in `aeg-fw`. The Day 4 validation suite and the Python analyzer are out of scope.
 
 ## Purpose
 
@@ -58,7 +58,7 @@ Setup writes a root-controlled record at `/run/aegis/lab.state`:
 - `status=partial` or `status=complete`
 - each created namespace name and its kernel identity, such as `net:[4026533001]`
 
-Teardown and baseline refuse to proceed if that record is missing, not root-controlled, or otherwise uncertain. Teardown deletes a namespace only when the live identity still matches the record. Names alone are not treated as proof of ownership.
+Teardown and baseline refuse to proceed if that record is missing, not root-controlled, or otherwise uncertain. Teardown first inspects every recorded existing namespace, verifies identities, and checks `ip netns pids`. If any process is running or inspection fails, teardown aborts before deleting anything and preserves the ownership record. Teardown then deletes a namespace only when the live identity still matches the record. Names alone are not treated as proof of ownership. Teardown does not automatically kill processes.
 
 If cleanup cannot remove every recorded resource, the ownership record is preserved.
 
@@ -80,16 +80,29 @@ By default, packets can reach a local gateway and cannot be routed from one endp
 
 Guest-to-employee connectivity with forwarding enabled is a routing sanity check. It is not an approved security policy.
 
-No nftables rules are applied in this milestone. Cleanup traps handle `EXIT`, `SIGINT`, and `SIGTERM`. `SIGKILL` cannot be handled by cleanup traps. If a test is killed with `SIGKILL`, forwarding in `aeg-fw` must be checked by hand.
+`tests/baseline.sh` refuses to run if a firewall policy is already loaded in `aeg-fw`. Cleanup traps handle `EXIT`, `SIGINT`, and `SIGTERM`. `SIGKILL` cannot be handled by cleanup traps. If a test is killed with `SIGKILL`, forwarding in `aeg-fw` must be checked by hand.
+
+## Day 3 firewall policy
+
+`firewall/aegis.nft` uses `table inet aegis` and is loaded only inside `aeg-fw` by `lab/apply-firewall.sh`.
+
+- `anti_spoof` PREROUTING: priority `-300`, policy accept. Count and drop IPv4 source-address mismatches on `fw-emp`, `fw-srv`, and `fw-gst`.
+- INPUT: default drop. Count and drop IPv6 and invalid packets. Permit loopback, established/related traffic, and ICMP echo requests only from each endpoint to its own gateway, with counters on those accept rules.
+- FORWARD: default drop. Count and drop IPv6 and invalid packets. Accept established/related traffic. Allow employee-to-server TCP/443 only with the tested flags expression `tcp flags & (fin | syn | rst | ack) == syn`. Counted drops cover employee-to-server TCP/22, guest traffic, server-initiated traffic, and remaining traffic.
+- OUTPUT: policy accept. This is an intentional MVP limitation.
+
+The installer reuses isolation and namespace-ownership checks, requires a complete topology and disabled forwarding, syntax-checks before applying, refuses unexpected preexisting `aeg-fw` rules, never uses `flush ruleset`, displays the installed Aegis table, verifies installed base chains from nftables JSON, clears connection tracking only inside `aeg-fw` after a successful load, compares the root ruleset with `nft -s list ruleset`, and verifies that forwarding remains disabled. If an error occurs after a successful load, the installer reports that the policy may remain installed, forwarding must remain disabled, and verified teardown and setup are required before retrying. The installer does not remove the policy automatically and does not enable forwarding. Counted rules carry short unique comments such as `fwd-allow-443` and `input-default-drop`.
 
 ## Scripts
 
 | File | Role |
 | --- | --- |
-| `lab/common.sh` | Shared Linux, root, inspection, isolation, identity, state, and forwarding helpers. |
+| `lab/common.sh` | Shared Linux, root, inspection, isolation, identity, state, and forwarding helpers. Namespace presence recognizes both plain names and `ip netns list` lines that include an assigned ID. |
 | `lab/setup.sh` | Check isolation and name conflicts; create namespaces and in-namespace veth pairs; record identities; keep forwarding disabled; preserve state if cleanup is incomplete. |
-| `lab/teardown.sh` | Delete only identity-verified namespaces from the root-controlled state record. |
-| `tests/baseline.sh` | Require a complete lab; validate topology; run ping checks; restore forwarding even on failure, interrupt, or terminate. |
+| `lab/teardown.sh` | Preflight recorded namespaces, identities, and processes; then delete only identity-verified namespaces from the root-controlled state record. |
+| `tests/baseline.sh` | Require a complete lab; refuse a loaded firewall policy; validate topology; run ping checks; restore forwarding even on failure, interrupt, or terminate. |
+| `lab/apply-firewall.sh` | Verify isolation, ownership, topology, and disabled forwarding; syntax-check and load `firewall/aegis.nft` inside `aeg-fw` only; verify installed chains from JSON. |
+| `firewall/aegis.nft` | Day 3 nftables policy for `table inet aegis`. |
 
 ## User-reported Ubuntu 24.04.5 LTS results
 
@@ -110,15 +123,48 @@ Manual observation reported by the user:
 
 These user-reported results are distinct from the earlier Day 2 manual ping and TCPDump observations recorded in `PROJECT_STATUS.md`. The packet-inspection statement above is a manual observation. The syntax, setup, baseline, forwarding, and teardown statements are automated results reported by the user.
 
+## Day 3 user-reported manual results
+
+The user reported these Day 3 manual results. They are manual traffic-validation results. They are distinct from the later automation lifecycle and safety-check results.
+
+- Day 3 baseline passed.
+- Complete nftables syntax validation passed.
+- Policy loaded successfully, with the VM root ruleset unchanged in the before/after comparison.
+- The tested TCP flags expression was successfully syntax-checked, installed, and validated in Ubuntu.
+- Employee TCP/443 succeeded twice.
+- Employee TCP/22 and guest TCP/443 timed out with active listeners confirmed during initial testing.
+- Final FORWARD counters: 2 new TCP/443 packets accepted, 22 established/related packets accepted, 13 TCP/22 packets dropped, 4 guest packets dropped.
+- Packet capture showed five incoming TCP SYN packets on `fw-emp` and no observed matching outgoing packets on `fw-srv`.
+- Forwarding restored to 0.
+- Test listeners expired during later capture testing.
+- The manual lab was successfully torn down and all four namespaces were removed.
+- The manual ruleset, the active ruleset with counters, and the packet capture were preserved in the Ubuntu VM.
+
+## Day 3 user-reported automation lifecycle and safety-check results
+
+The user reported these results from the isolated Ubuntu 24.04.5 LTS VM. They are automation lifecycle and safety-check results. They are distinct from the earlier Day 3 manual traffic validation. They are not comprehensive automated traffic-validation results. No packet counts, ping counts, command output, SHA-256 values, file names, or runtime timestamps were provided beyond these statements.
+
+- All six transferred files passed SHA-256 integrity verification.
+- Revised networking baseline completed successfully.
+- Automated firewall installer successfully syntax-checked, loaded, and structurally verified the policy.
+- Rule comments were present in the installed ruleset.
+- Connection tracking was cleared within `aeg-fw`.
+- The baseline guard correctly refused execution after firewall installation.
+- Duplicate firewall installation was correctly refused.
+- IPv4 forwarding was independently confirmed at 0.
+- Teardown correctly refused while a temporary sleep process was running inside `aeg-srv`.
+- After that process exited, teardown successfully removed all four namespaces.
+- The external interface remained administratively disabled.
+- Manual Day 3 evidence remains preserved inside the VM.
+
 ## Baseline versus later work
 
-The Day 2 networking baseline is complete: namespaces, veth pairs, addressing, routes, controlled forwarding checks, and teardown. Firewall policy enforcement, nftables rules, and the Python analyzer are unimplemented.
+The Day 2 networking baseline is complete. Day 3 user-reported automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. Comprehensive automated traffic validation, IPv6 testing, anti-spoofing testing, the Day 4 validation suite, and the Python analyzer remain pending.
 
-## Out of scope for Day 2
+## Out of scope
 
-- nftables policy
+- Day 4 validation suite
 - Python traffic analyzer
-- Firewall policy enforcement
 
 ## Safe test sequence (Ubuntu VM only)
 
@@ -127,5 +173,7 @@ Run these only after the VM network adapters are disconnected and the scripts ha
 1. Confirm the VM has no connected external interface, no non-loopback host address, and no external IPv4 or IPv6 route in any table.
 2. `sudo bash lab/setup.sh`
 3. `sudo bash tests/baseline.sh`
-4. `sudo bash lab/teardown.sh`
-5. Record actual results in `PROJECT_STATUS.md`. Do not treat manual observations as automated script-test evidence.
+4. `sudo bash lab/apply-firewall.sh`
+5. Perform only isolated in-namespace firewall checks. Enable IPv4 forwarding in `aeg-fw` only for those checks, then restore it to disabled.
+6. `sudo bash lab/teardown.sh`
+7. Record actual results in `PROJECT_STATUS.md`. Do not treat manual observations as automated script-test evidence.

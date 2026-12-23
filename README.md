@@ -1,10 +1,10 @@
 # Aegis
 
-Aegis is an isolated network-lab project for learning and demonstrating segmented routing. Three endpoint zones connect only through a firewall namespace. The current milestone is a verified networking baseline. Firewall policy enforcement and the Python analyzer are not implemented.
+Aegis is an isolated network-lab project for learning and demonstrating segmented routing and a first firewall policy. Three endpoint zones connect only through a firewall namespace. The Day 2 networking baseline is complete. Day 3 adds an nftables policy file and installer. User-reported Day 3 automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. Comprehensive automated traffic validation, IPv6 testing, anti-spoofing testing, the Day 4 validation suite, and the Python analyzer remain pending.
 
 ## Purpose
 
-Aegis models a small internal network with employee, server, and guest zones. The lab is used to show how namespace isolation, addressing, routing, and forwarding behave before any security policy is applied. Disabled IP forwarding prevents inter-endpoint routing. That idle routing state is not a firewall security policy.
+Aegis models a small internal network with employee, server, and guest zones. The lab shows namespace isolation, addressing, routing, and forwarding, then a limited firewall policy. Disabled IP forwarding prevents inter-endpoint routing. That idle routing state is not a firewall security policy.
 
 ## Architecture
 
@@ -31,22 +31,37 @@ aeg-gst:eth0  ----  fw-gst:aeg-fw
 
 ## Technology stack
 
-Current Day 2 baseline:
+Current lab:
 
 - Ubuntu 24.04 LTS in an isolated VirtualBox VM
 - Linux network namespaces and veth pairs
-- Bash, `iproute2`, `sysctl`, and ping
+- Bash, `iproute2`, `sysctl`, ping, and nftables
 - Manual packet inspection with tools such as TCPDump
 
 Planned later, and not yet implemented:
 
-- nftables firewall policy
-- Python analyzer, JSON output, and Pytest
+- Day 4 validation suite
+- Python traffic analyzer, JSON output, and Pytest
 - Optional later presentation work only after core functionality exists
+
+The installer may use the Python standard library only to parse nftables JSON. That is not the planned Day 4 or analyzer work.
+
+## Firewall policy
+
+`firewall/aegis.nft` defines `table inet aegis` for `aeg-fw` only:
+
+- The `anti_spoof` PREROUTING chain drops IPv4 source-address mismatches.
+- INPUT drops IPv6 and invalid packets, then allows loopback, established/related traffic, and endpoint-to-own-gateway ICMP echo requests.
+- FORWARD allows established/related traffic and employee-to-server TCP/443 with the tested SYN flags expression. TCP/22, guest traffic, server-initiated traffic, and remaining forwards are dropped.
+- OUTPUT policy accept is an intentional MVP limitation.
+
+`lab/apply-firewall.sh` syntax-checks and loads that file inside `aeg-fw`, then verifies the installed base chains from nftables JSON. `tests/baseline.sh` refuses to run if a firewall policy is already loaded. Claude review-container results are not Aegis VM test evidence.
 
 ## Current verified results
 
-These statements use only previously recorded manual observations and user-reported Ubuntu 24.04.5 LTS results. Manual observations are distinct from automated script results.
+These statements use only previously recorded manual observations and user-reported results. Manual traffic validation is distinct from automation lifecycle and safety-check results.
+
+### Day 2 results
 
 Manual observations:
 
@@ -66,7 +81,43 @@ User-reported automated results from Ubuntu 24.04.5 LTS:
 - IPv4 forwarding was independently verified as disabled after testing.
 - Automated teardown successfully removed all four namespaces, associated veth interfaces, and the `/run/aegis` state directory.
 
-The networking baseline is complete for Day 2. Firewall policies and the Python analyzer remain unimplemented. Guest-to-employee success with forwarding enabled was a routing sanity check, not an approved security policy.
+### Day 3 user-reported manual results
+
+These Day 3 results are manual traffic-validation results. They are distinct from the later automation lifecycle and safety-check results.
+
+- Day 3 baseline passed.
+- Complete nftables syntax validation passed.
+- Policy loaded successfully, with the VM root ruleset unchanged in the before/after comparison.
+- The tested TCP flags expression was successfully syntax-checked, installed, and validated in Ubuntu.
+- Employee TCP/443 succeeded twice.
+- Employee TCP/22 and guest TCP/443 timed out with active listeners confirmed during initial testing.
+- Final FORWARD counters: 2 new TCP/443 packets accepted, 22 established/related packets accepted, 13 TCP/22 packets dropped, 4 guest packets dropped.
+- Packet capture showed five incoming TCP SYN packets on `fw-emp` and no observed matching outgoing packets on `fw-srv`.
+- Forwarding restored to 0.
+- Test listeners expired during later capture testing.
+- The manual lab was successfully torn down and all four namespaces were removed.
+- The manual ruleset, the active ruleset with counters, and the packet capture were preserved in the Ubuntu VM.
+
+Guest-to-employee success with forwarding enabled remains a routing sanity check, not an approved security policy.
+
+### Day 3 user-reported automation lifecycle and safety-check results
+
+These results were reported by the user from the isolated Ubuntu 24.04.5 LTS VM. They are distinct from the earlier Day 3 manual traffic validation. They are not comprehensive automated traffic-validation results.
+
+- All six transferred files passed SHA-256 integrity verification.
+- Revised networking baseline completed successfully.
+- Automated firewall installer successfully syntax-checked, loaded, and structurally verified the policy.
+- Rule comments were present in the installed ruleset.
+- Connection tracking was cleared within `aeg-fw`.
+- The baseline guard correctly refused execution after firewall installation.
+- Duplicate firewall installation was correctly refused.
+- IPv4 forwarding was independently confirmed at 0.
+- Teardown correctly refused while a temporary sleep process was running inside `aeg-srv`.
+- After that process exited, teardown successfully removed all four namespaces.
+- The external interface remained administratively disabled.
+- Manual Day 3 evidence remains preserved inside the VM.
+
+Comprehensive automated traffic validation, IPv6 testing, anti-spoofing testing, and the Python analyzer remain pending.
 
 ## Isolated VM requirements
 
@@ -80,12 +131,15 @@ Run lab scripts only inside the isolated Ubuntu VM. Do not run them on the Windo
 ```text
 sudo bash lab/setup.sh
 sudo bash tests/baseline.sh
+sudo bash lab/apply-firewall.sh
 sudo bash lab/teardown.sh
 ```
 
+Run `tests/baseline.sh` before loading the firewall policy. After the policy is loaded, baseline refuses to run.
+
 ## Future milestones
 
-- nftables firewall policy enforcement
+- Day 4 validation suite
 - Python traffic analyzer
 - Additional documentation required by the project plan, including security requirements and a learning log
 

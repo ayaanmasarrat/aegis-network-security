@@ -160,16 +160,18 @@ check_isolated_host() {
 
 # Return 0 if the namespace is present, 1 if inspection succeeded and it is absent.
 # Inspection failure aborts and is never treated as absence.
+# Accepts plain names and the assigned-ID form, for example: aeg-fw (id: 5).
 namespace_exists() {
   local wanted="$1"
-  local name listed
+  local name listed line
 
   if ! listed="$(ip netns list)"; then
     fail "Namespace inspection failed: ip netns list"
   fi
 
-  while IFS= read -r name _; do
-    [[ -z "${name}" ]] && continue
+  while IFS= read -r line; do
+    [[ -z "${line}" ]] && continue
+    name="${line%%[[:space:]]*}"
     if [[ "${name}" == "${wanted}" ]]; then
       return 0
     fi

@@ -1,0 +1,52 @@
+# Aegis Day 3 firewall policy.
+# Load this file only inside the aeg-fw namespace.
+# OUTPUT policy accept is an intentional MVP limitation.
+
+table inet aegis {
+  chain anti_spoof {
+    type filter hook prerouting priority -300; policy accept;
+
+    # Count and drop IPv4 packets whose source address does not match the zone.
+    iifname "fw-emp" ip saddr != 10.10.10.10 counter drop comment "spoof-deny-emp"
+    iifname "fw-srv" ip saddr != 10.10.20.10 counter drop comment "spoof-deny-srv"
+    iifname "fw-gst" ip saddr != 10.10.30.10 counter drop comment "spoof-deny-gst"
+  }
+
+  chain input {
+    type filter hook input priority 0; policy drop;
+
+    meta nfproto ipv6 counter drop comment "input-deny-ipv6"
+    ct state invalid counter drop comment "input-deny-invalid"
+
+    iifname "lo" counter accept comment "input-allow-lo"
+    ct state established,related counter accept comment "input-allow-established"
+
+    # Permit ICMP echo requests only from each endpoint to its own gateway.
+    iifname "fw-emp" ip saddr 10.10.10.10 ip daddr 10.10.10.1 icmp type echo-request counter accept comment "input-allow-icmp-emp"
+    iifname "fw-srv" ip saddr 10.10.20.10 ip daddr 10.10.20.1 icmp type echo-request counter accept comment "input-allow-icmp-srv"
+    iifname "fw-gst" ip saddr 10.10.30.10 ip daddr 10.10.30.1 icmp type echo-request counter accept comment "input-allow-icmp-gst"
+
+    counter drop comment "input-default-drop"
+  }
+
+  chain forward {
+    type filter hook forward priority 0; policy drop;
+
+    meta nfproto ipv6 counter drop comment "fwd-deny-ipv6"
+    ct state invalid counter drop comment "fwd-deny-invalid"
+    ct state established,related counter accept comment "fwd-allow-established"
+
+    # Employee to server TCP/443 only. The tested flags expression requires an initiating SYN.
+    # Installed display form: tcp flags syn / fin,syn,rst,ack
+    iifname "fw-emp" oifname "fw-srv" ip saddr 10.10.10.10 ip daddr 10.10.20.10 tcp dport 443 ct state new tcp flags & (fin | syn | rst | ack) == syn counter accept comment "fwd-allow-443"
+
+    iifname "fw-emp" oifname "fw-srv" tcp dport 22 counter drop comment "fwd-deny-22"
+    iifname "fw-gst" counter drop comment "fwd-deny-guest"
+    iifname "fw-srv" counter drop comment "fwd-deny-server"
+    counter drop comment "fwd-default-drop"
+  }
+
+  chain output {
+    type filter hook output priority 0; policy accept;
+  }
+}
