@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Shared helpers for the Aegis Day 2 lab scripts.
-# This file is sourced by setup, teardown, and baseline. It does not run by itself.
+# Shared helpers for the Aegis lab scripts.
+# This file is sourced by setup, teardown, baseline, the firewall installer,
+# and the Day 4 validation wrapper. It does not run by itself.
 
 # Guard against running this file directly.
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
@@ -364,6 +365,197 @@ require_recorded_lab_complete() {
     fi
     if ! namespace_matches_record "${ns}"; then
       fail "Namespace ${ns} is missing or does not match the recorded Aegis identity."
+    fi
+  done
+}
+
+list_ns_interfaces() {
+  local ns="$1"
+  local links line iface
+  local names=()
+
+  links="$(inspect ip netns exec "${ns}" ip -o link show)"
+  while IFS= read -r line; do
+    [[ -z "${line}" ]] && continue
+    iface="$(awk -F': ' '{ print $2 }' <<<"${line}")"
+    iface="${iface%%@*}"
+    names+=("${iface}")
+  done <<<"${links}"
+
+  printf '%s\n' "${names[@]}"
+}
+
+require_exact_interfaces() {
+  local ns="$1"
+  shift
+  local expected=("$@")
+  local actual expected_sorted
+
+  actual="$(list_ns_interfaces "${ns}" | sort)"
+  expected_sorted="$(printf '%s\n' "${expected[@]}" | sort)"
+  if [[ "${actual}" != "${expected_sorted}" ]]; then
+    fail "Namespace ${ns} interfaces do not match the expected topology. Found: $(echo "${actual}" | tr '\n' ' ')"
+  fi
+}
+
+require_ipv4_address() {
+  local ns="$1"
+  local iface="$2"
+  local cidr="$3"
+  local addrs
+
+  addrs="$(inspect ip netns exec "${ns}" ip -4 -o addr show dev "${iface}")"
+  if [[ "${addrs}" != *" ${cidr} "* && "${addrs}" != *" ${cidr}" ]]; then
+    fail "Namespace ${ns} interface ${iface} is missing IPv4 address ${cidr}."
+  fi
+}
+
+require_route_line() {
+  local ns="$1"
+  local needle="$2"
+  local routes
+
+  routes="$(inspect ip netns exec "${ns}" ip -4 route show table all)"
+  if [[ "${routes}" != *"${needle}"* ]]; then
+    fail "Namespace ${ns} is missing expected route containing: ${needle}"
+  fi
+}
+
+require_no_default_route() {
+  local ns="$1"
+  local routes line
+
+  routes="$(inspect ip netns exec "${ns}" ip -4 route show table all)"
+  while IFS= read -r line; do
+    [[ -z "${line}" ]] && continue
+    if [[ "${line}" == default* || "${line}" == "default "* ]]; then
+      fail "Namespace ${ns} has an unexpected default route: ${line}"
+    fi
+  done <<<"${routes}"
+}
+
+# The firewall must not have IPv4 or IPv6 default routes or other upstream via-routes.
+require_no_upstream_routes() {
+  local ns="$1"
+  local ipv4_routes ipv6_routes line
+
+  ipv4_routes="$(inspect ip netns exec "${ns}" ip -4 route show table all)"
+  while IFS= read -r line; do
+    [[ -z "${line}" ]] && continue
+    if [[ "${line}" == default* || "${line}" == *" default "* || "${line}" == *" via "* ]]; then
+      fail "Namespace ${ns} has an unexpected IPv4 upstream route: ${line}"
+    fi
+  done <<<"${ipv4_routes}"
+
+  ipv6_routes="$(inspect ip netns exec "${ns}" ip -6 route show table all)"
+  while IFS= read -r line; do
+    [[ -z "${line}" ]] && continue
+    if [[ "${line}" == default* || "${line}" == *" default "* || "${line}" == *" via "* ]]; then
+      fail "Namespace ${ns} has an unexpected IPv6 upstream route: ${line}"
+    fi
+  done <<<"${ipv6_routes}"
+}
+
+require_all_forwarding_disabled() {
+  local ns
+  for ns in "${ALL_NAMESPACES[@]}"; do
+    require_forwarding_disabled "${ns}"
+  done
+}
+
+# Shared Day 2/3/4 topology checks. Forwarding must still be disabled.
+require_complete_topology() {
+  require_exact_interfaces "${NS_EMP}" lo eth0
+  require_exact_interfaces "${NS_SRV}" lo eth0
+  require_exact_interfaces "${NS_GST}" lo eth0
+  require_exact_interfaces "${NS_FW}" lo fw-emp fw-srv fw-gst
+
+  require_ipv4_address "${NS_EMP}" eth0 "10.10.10.10/24"
+  require_ipv4_address "${NS_SRV}" eth0 "10.10.20.10/24"
+  require_ipv4_address "${NS_GST}" eth0 "10.10.30.10/24"
+  require_ipv4_address "${NS_FW}" fw-emp "10.10.10.1/24"
+  require_ipv4_address "${NS_FW}" fw-srv "10.10.20.1/24"
+  require_ipv4_address "${NS_FW}" fw-gst "10.10.30.1/24"
+
+  require_route_line "${NS_EMP}" "10.10.10.0/24"
+  require_route_line "${NS_SRV}" "10.10.20.0/24"
+  require_route_line "${NS_GST}" "10.10.30.0/24"
+  require_route_line "${NS_EMP}" "default via 10.10.10.1"
+  require_route_line "${NS_SRV}" "default via 10.10.20.1"
+  require_route_line "${NS_GST}" "default via 10.10.30.1"
+
+  require_route_line "${NS_FW}" "10.10.10.0/24"
+  require_route_line "${NS_FW}" "10.10.20.0/24"
+  require_route_line "${NS_FW}" "10.10.30.0/24"
+  require_no_default_route "${NS_FW}"
+  require_no_upstream_routes "${NS_FW}"
+
+  require_all_forwarding_disabled
+}
+
+# Stateless listing omits packet counters so comparisons ignore unrelated counts.
+# inspect() is not used here: command substitution would strip trailing newlines.
+dump_ns_stateless_ruleset() {
+  local ns="$1"
+  local dest="$2"
+  if ! ip netns exec "${ns}" nft -s list ruleset > "${dest}"; then
+    fail "Could not export the exact stateless ruleset from ${ns}."
+  fi
+}
+
+dump_host_stateless_ruleset() {
+  local dest="$1"
+  if ! nft -s list ruleset > "${dest}"; then
+    fail "Could not export the exact VM root stateless ruleset."
+  fi
+}
+
+ns_stateless_ruleset() {
+  inspect ip netns exec "$1" nft -s list ruleset
+}
+
+host_stateless_ruleset() {
+  inspect nft -s list ruleset
+}
+
+process_starttime() {
+  local pid="$1"
+  local stat rest
+  if [[ ! -r "/proc/${pid}/stat" ]]; then
+    return 1
+  fi
+  if ! stat="$(cat "/proc/${pid}/stat")"; then
+    return 1
+  fi
+  rest="${stat##*)}"
+  # After the command name, field 22 of /proc/pid/stat is starttime.
+  # The first token of rest is field 3, so starttime is the 20th token of rest.
+  awk '{ print $20 }' <<<"${rest}"
+}
+
+process_identity_matches() {
+  local pid="$1"
+  local expected_start="$2"
+  local current
+  if [[ -z "${pid}" || -z "${expected_start}" ]]; then
+    return 1
+  fi
+  if ! current="$(process_starttime "${pid}")"; then
+    return 1
+  fi
+  [[ "${current}" == "${expected_start}" ]]
+}
+
+# Abort if any recorded namespace currently has a process.
+require_namespaces_idle() {
+  local ns pids
+  for ns in "${ALL_NAMESPACES[@]}"; do
+    if ! pids="$(ip netns pids "${ns}")"; then
+      fail "Could not inspect processes in namespace ${ns}."
+    fi
+    if [[ -n "${pids//[$' \t\r\n']/}" ]]; then
+      printf 'Processes still running in namespace %s:\n%s\n' "${ns}" "${pids}" >&2
+      fail "Namespace ${ns} has unexpected processes. Refusing to continue."
     fi
   done
 }

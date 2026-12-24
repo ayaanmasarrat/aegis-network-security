@@ -1,6 +1,6 @@
 # Aegis
 
-Aegis is an isolated network-lab project for learning and demonstrating segmented routing and a first firewall policy. Three endpoint zones connect only through a firewall namespace. The Day 2 networking baseline is complete. Day 3 adds an nftables policy file and installer. User-reported Day 3 automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. Comprehensive automated traffic validation, IPv6 testing, anti-spoofing testing, the Day 4 validation suite, and the Python analyzer remain pending.
+Aegis is an isolated network-lab project for learning and demonstrating segmented routing and a first firewall policy. Three endpoint zones connect only through a firewall namespace. The Day 2 networking baseline is complete. Day 3 adds an nftables policy file and installer. User-reported Day 3 automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. The normal Day 4 firewall validation milestone is complete. Interruption verification, live-connection anti-spoofing, weakened-policy testing, and the Python analyzer remain pending.
 
 ## Purpose
 
@@ -38,13 +38,20 @@ Current lab:
 - Bash, `iproute2`, `sysctl`, ping, and nftables
 - Manual packet inspection with tools such as TCPDump
 
+Day 4 validation-suite files:
+
+- `tests/validate-firewall.sh`
+- `tests/firewall_validation.py`
+- `tests/expected_flows.json`
+- `docs/validation.md`
+- `firewall/aegis.approved.txt`
+
 Planned later, and not yet implemented:
 
-- Day 4 validation suite
 - Python traffic analyzer, JSON output, and Pytest
 - Optional later presentation work only after core functionality exists
 
-The installer may use the Python standard library only to parse nftables JSON. That is not the planned Day 4 or analyzer work.
+The installer may use the Python standard library only to parse nftables JSON. The Day 4 engine also uses only the Python standard library. Neither is the planned Day 5 analyzer.
 
 ## Firewall policy
 
@@ -117,7 +124,29 @@ These results were reported by the user from the isolated Ubuntu 24.04.5 LTS VM.
 - The external interface remained administratively disabled.
 - Manual Day 3 evidence remains preserved inside the VM.
 
-Comprehensive automated traffic validation, IPv6 testing, anti-spoofing testing, and the Python analyzer remain pending.
+### Day 4 user-reported normal validation results
+
+These results were reported by the user from the isolated Aegis Ubuntu VM. They are actual Aegis VM evidence. Claude scratch-environment results are not Aegis VM evidence. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository.
+
+- All nine transferred implementation files passed SHA-256 integrity verification inside Ubuntu.
+- The revised setup, baseline, and firewall installer succeeded.
+- The human-approved stateless firewall ruleset was established in the actual VM.
+- Approved snapshot size: 1,873 bytes.
+- Approved snapshot SHA-256: `9a7e74299ce21dadfaa7554e1d94d36e89f3de11110c9b50ada4c99d0f0d921d`.
+- Initial validation run: 30 PASS, 0 FAIL, 1 ERROR, 0 SKIP. The employee-to-server UDP/443 probe subprocess exceeded its deadline. The exact cause was not confirmed.
+- Second validation run: 31 PASS, 0 FAIL, 0 ERROR, 0 SKIP.
+- Third validation run: 31 PASS, 0 FAIL, 0 ERROR, 0 SKIP.
+- No implementation or firewall policy changes were made between these runs.
+- All three runs reported successful cleanup, with IPv4 forwarding restored to zero.
+- Final approved policy comparisons and VM root firewall comparisons succeeded.
+- IPv4 anti-spoofing tests and IPv6 runtime INPUT filtering passed.
+- IPv6 forwarding was verified through configuration inspection, not forwarded IPv6 traffic.
+- Final teardown succeeded, all four namespaces were removed, and the external adapter remained administratively down.
+- A Ctrl+C interruption test was attempted, but its execution and separate evidence were not confirmed.
+
+The approved snapshot was reconstructed on Windows and matched the exact original VM SHA-256 checksum and byte count.
+
+The normal Day 4 validation milestone is complete. Interruption verification, live-connection anti-spoofing, weakened-policy experiments, and the Python static policy risk analyzer remain pending.
 
 ## Isolated VM requirements
 
@@ -132,14 +161,18 @@ Run lab scripts only inside the isolated Ubuntu VM. Do not run them on the Windo
 sudo bash lab/setup.sh
 sudo bash tests/baseline.sh
 sudo bash lab/apply-firewall.sh
+sudo bash tests/validate-firewall.sh
 sudo bash lab/teardown.sh
 ```
 
 Run `tests/baseline.sh` before loading the firewall policy. After the policy is loaded, baseline refuses to run.
 
+Day 4 validation requires the human-reviewed `firewall/aegis.approved.txt` established from the installed VM ruleset. See `docs/validation.md`.
+
 ## Future milestones
 
-- Day 4 validation suite
+- Day 4 interruption verification
+- Live-connection anti-spoofing and weakened-policy experiments
 - Python traffic analyzer
 - Additional documentation required by the project plan, including security requirements and a learning log
 

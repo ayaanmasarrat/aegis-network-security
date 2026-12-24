@@ -1,5 +1,57 @@
 # AI contributions
 
+## Day 4 milestone (2026-12-23)
+
+An AI coding assistant drafted the Day 4 validation-suite files in the local Aegis repository working copy.
+
+### What the assistant did
+
+- Read the existing Day 2 and Day 3 files before making changes.
+- Confirmed the working tree was clean at commit `4286193`.
+- Created `tests/validate-firewall.sh`, `tests/firewall_validation.py`, `tests/expected_flows.json`, and `docs/validation.md`.
+- Extracted shared topology verification into `lab/common.sh` and updated `tests/baseline.sh` and `lab/apply-firewall.sh` to use those helpers.
+- Prepared snapshot-comparison support for `firewall/aegis.approved.txt` without creating or fabricating that file.
+- Updated `README.md`, `PROJECT_STATUS.md`, `docs/architecture.md`, `.gitattributes`, and this contribution log.
+- Performed static checks only: Python compilation, JSON parsing, and Bash syntax checks where a local Bash was available.
+- Applied ChatGPT Day 4 review corrections without executing the suite in the VM and without creating the approved snapshot.
+- Applied Claude's targeted Day 4 corrections: `tcpdump --immediate-mode`, safer `write_report()` version lookups, cleanup signal ignoring, inherited identity clearing, removal of the raw spoof-probe reply check, and documentation updates for anti-spoof captures and IPv6 evidence.
+
+### What the assistant did not do
+
+- Did not run setup, teardown, baseline, apply-firewall, validate-firewall, nftables, or other networking commands.
+- Did not create `firewall/aegis.approved.txt` during implementation. The snapshot was later established from the reviewed VM ruleset and reconstructed on Windows.
+- Did not stage, commit, push, pull, merge, or publish Git changes.
+- Did not implement the Day 5 static analyzer or weakened-policy execution.
+- Did not implement live-connection anti-spoofing.
+- Did not invent Day 4 VM results.
+- Did not execute the Day 4 suite. The later documentation update recorded only the user-reported VM results listed below.
+
+### Test status
+
+The assistant did not execute the Day 4 suite. Claude reported independent scratch-environment results after review; those results are not Aegis VM evidence.
+
+The user reported these Day 4 results from the isolated Aegis Ubuntu VM. They are actual Aegis VM evidence. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository.
+
+- All nine transferred implementation files passed SHA-256 integrity verification inside Ubuntu.
+- The revised setup, baseline, and firewall installer succeeded.
+- The human-approved stateless firewall ruleset was established in the actual VM.
+- Approved snapshot size: 1,873 bytes.
+- Approved snapshot SHA-256: `9a7e74299ce21dadfaa7554e1d94d36e89f3de11110c9b50ada4c99d0f0d921d`.
+- Initial validation run: 30 PASS, 0 FAIL, 1 ERROR, 0 SKIP. The employee-to-server UDP/443 probe subprocess exceeded its deadline. The exact cause was not confirmed.
+- Second validation run: 31 PASS, 0 FAIL, 0 ERROR, 0 SKIP.
+- Third validation run: 31 PASS, 0 FAIL, 0 ERROR, 0 SKIP.
+- No implementation or firewall policy changes were made between these runs.
+- All three runs reported successful cleanup, with IPv4 forwarding restored to zero.
+- Final approved policy comparisons and VM root firewall comparisons succeeded.
+- IPv4 anti-spoofing tests and IPv6 runtime INPUT filtering passed.
+- IPv6 forwarding was verified through configuration inspection, not forwarded IPv6 traffic.
+- Final teardown succeeded, all four namespaces were removed, and the external adapter remained administratively down.
+- A Ctrl+C interruption test was attempted, but its execution and separate evidence were not confirmed.
+
+The approved snapshot was reconstructed on Windows and matched the exact original VM SHA-256 checksum and byte count.
+
+The normal Day 4 validation milestone is complete. Interruption verification, live-connection anti-spoofing, weakened-policy experiments, and the Python static policy risk analyzer remain pending. Previously verified Day 3 results remain distinct from these Day 4 VM results.
+
 ## Day 3 milestone (2026-12-22)
 
 An AI coding assistant drafted the Day 3 firewall files in the local Aegis repository working copy.

@@ -1,6 +1,6 @@
 # Aegis architecture
 
-This document describes the isolated lab topology used by Aegis. Day 2 covers namespace wiring and a controlled forwarding baseline. Day 3 adds an nftables policy loaded only in `aeg-fw`. The Day 4 validation suite and the Python analyzer are out of scope.
+This document describes the isolated lab topology used by Aegis. Day 2 covers namespace wiring and a controlled forwarding baseline. Day 3 adds an nftables policy loaded only in `aeg-fw`. Day 4 adds a runtime validation suite. The normal Day 4 validation milestone is complete. The Python analyzer remains out of scope.
 
 ## Purpose
 
@@ -97,12 +97,16 @@ The installer reuses isolation and namespace-ownership checks, requires a comple
 
 | File | Role |
 | --- | --- |
-| `lab/common.sh` | Shared Linux, root, inspection, isolation, identity, state, and forwarding helpers. Namespace presence recognizes both plain names and `ip netns list` lines that include an assigned ID. |
+| `lab/common.sh` | Shared Linux, root, inspection, isolation, identity, state, forwarding, topology, idle-namespace, and stateless-ruleset helpers. Namespace presence recognizes both plain names and `ip netns list` lines that include an assigned ID. |
 | `lab/setup.sh` | Check isolation and name conflicts; create namespaces and in-namespace veth pairs; record identities; keep forwarding disabled; preserve state if cleanup is incomplete. |
 | `lab/teardown.sh` | Preflight recorded namespaces, identities, and processes; then delete only identity-verified namespaces from the root-controlled state record. |
 | `tests/baseline.sh` | Require a complete lab; refuse a loaded firewall policy; validate topology; run ping checks; restore forwarding even on failure, interrupt, or terminate. |
 | `lab/apply-firewall.sh` | Verify isolation, ownership, topology, and disabled forwarding; syntax-check and load `firewall/aegis.nft` inside `aeg-fw` only; verify installed chains from JSON. |
 | `firewall/aegis.nft` | Day 3 nftables policy for `table inet aegis`. |
+| `tests/validate-firewall.sh` | Day 4 safety wrapper. Requires the approved snapshot, isolation, identity, topology, idle namespaces, and disabled forwarding before starting the Python engine. |
+| `tests/firewall_validation.py` | Day 4 runtime validation engine. Keeps the main process in the VM root namespace and runs probes through `ip netns exec`. |
+| `tests/expected_flows.json` | Declarative expected traffic flows for Day 4 and later analyzer reuse. |
+| `docs/validation.md` | Day 4 methodology, usage, evidence, recovery, and limitations. |
 
 ## User-reported Ubuntu 24.04.5 LTS results
 
@@ -159,11 +163,39 @@ The user reported these results from the isolated Ubuntu 24.04.5 LTS VM. They ar
 
 ## Baseline versus later work
 
-The Day 2 networking baseline is complete. Day 3 user-reported automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. Comprehensive automated traffic validation, IPv6 testing, anti-spoofing testing, the Day 4 validation suite, and the Python analyzer remain pending.
+The Day 2 networking baseline is complete. Day 3 user-reported automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. The normal Day 4 validation milestone is complete. Interruption verification, weakened-policy testing, and the Python analyzer remain pending.
+
+## Day 4 validation
+
+`tests/validate-firewall.sh` and `tests/firewall_validation.py` perform runtime policy checks after the Day 3 installer has loaded the firewall. Before enabling forwarding, the wrapper requires the complete `aeg-fw` stateless ruleset to match the human-reviewed snapshot `firewall/aegis.approved.txt`. That snapshot is not generated automatically.
+
+The engine records expected and observed outcomes, named counter values, selected filtered packet captures, and cleanup status. Direct suite invocation still performs the required preflight. Details are in `docs/validation.md`.
+
+The user reported these Day 4 results from the isolated Aegis Ubuntu VM. They are actual Aegis VM evidence. Claude scratch-environment results are not Aegis VM evidence. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository.
+
+- All nine transferred implementation files passed SHA-256 integrity verification inside Ubuntu.
+- The revised setup, baseline, and firewall installer succeeded.
+- The human-approved stateless firewall ruleset was established in the actual VM.
+- Approved snapshot size: 1,873 bytes.
+- Approved snapshot SHA-256: `9a7e74299ce21dadfaa7554e1d94d36e89f3de11110c9b50ada4c99d0f0d921d`.
+- Initial validation run: 30 PASS, 0 FAIL, 1 ERROR, 0 SKIP. The employee-to-server UDP/443 probe subprocess exceeded its deadline. The exact cause was not confirmed.
+- Second validation run: 31 PASS, 0 FAIL, 0 ERROR, 0 SKIP.
+- Third validation run: 31 PASS, 0 FAIL, 0 ERROR, 0 SKIP.
+- No implementation or firewall policy changes were made between these runs.
+- All three runs reported successful cleanup, with IPv4 forwarding restored to zero.
+- Final approved policy comparisons and VM root firewall comparisons succeeded.
+- IPv4 anti-spoofing tests and IPv6 runtime INPUT filtering passed.
+- IPv6 forwarding was verified through configuration inspection, not forwarded IPv6 traffic.
+- Final teardown succeeded, all four namespaces were removed, and the external adapter remained administratively down.
+- A Ctrl+C interruption test was attempted, but its execution and separate evidence were not confirmed.
+
+The approved snapshot was reconstructed on Windows and matched the exact original VM SHA-256 checksum and byte count.
 
 ## Out of scope
 
-- Day 4 validation suite
+- Day 4 interruption verification
+- Live-connection anti-spoofing
+- Weakened-policy execution
 - Python traffic analyzer
 
 ## Safe test sequence (Ubuntu VM only)
@@ -174,6 +206,7 @@ Run these only after the VM network adapters are disconnected and the scripts ha
 2. `sudo bash lab/setup.sh`
 3. `sudo bash tests/baseline.sh`
 4. `sudo bash lab/apply-firewall.sh`
-5. Perform only isolated in-namespace firewall checks. Enable IPv4 forwarding in `aeg-fw` only for those checks, then restore it to disabled.
-6. `sudo bash lab/teardown.sh`
-7. Record actual results in `PROJECT_STATUS.md`. Do not treat manual observations as automated script-test evidence.
+5. Review `sudo ip netns exec aeg-fw nft -s list ruleset` and, if approved, write `firewall/aegis.approved.txt` from that VM output.
+6. `sudo bash tests/validate-firewall.sh`
+7. `sudo bash lab/teardown.sh`
+8. Record actual results in `PROJECT_STATUS.md`. Do not treat static checks, Claude scratch-environment results, or manual observations as automated Aegis VM validation evidence.

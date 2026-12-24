@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-22 (America/Chicago)
+Last updated: 2026-12-23 (America/Chicago)
 
 ## Completed work
 
@@ -33,7 +33,22 @@ The Day 2 networking baseline is complete.
 - Applied ChatGPT review corrections so the ruleset matches the manually tested chain names, counters, and TCP/22 drop rule.
 - Applied Claude review corrections: installed-chain JSON verification, namespace-list ID parsing, teardown preflight and unique remaining-state records, unique nftables rule comments, stateless root ruleset comparison, and post-install failure reporting.
 
-The Day 4 validation suite and the Python analyzer were not implemented.
+The Day 4 validation suite and the Python analyzer were not implemented on Day 3.
+
+### Day 4 files written on the Windows working copy
+
+These files implement the Day 4 validation suite. The normal Day 4 validation milestone is complete. Interruption verification and weakened-policy testing are carried forward.
+
+- Added `tests/validate-firewall.sh` as the Bash safety wrapper.
+- Added `tests/firewall_validation.py` as the Python standard-library validation engine.
+- Added `tests/expected_flows.json` as the declarative expected-flow list.
+- Added `docs/validation.md` for methodology, usage, evidence, recovery, and limitations.
+- Extracted shared topology, idle-namespace, and stateless-ruleset helpers into `lab/common.sh`.
+- Updated `tests/baseline.sh` and `lab/apply-firewall.sh` to use the shared topology helpers.
+- Prepared support for `firewall/aegis.approved.txt`. The snapshot was later established from the reviewed VM ruleset and reconstructed on Windows.
+- Applied ChatGPT Day 4 review corrections for process identity, preflight enforcement, raw anti-spoof probes, classification, connection tracking, filtered captures, IPv6 reporting, and exact-byte snapshot comparison.
+
+The Python analyzer was not implemented. Weakened-policy execution was not implemented.
 
 ## Tests performed
 
@@ -93,16 +108,53 @@ ChatGPT and Claude reviews of the first Day 2 draft were received and the author
 
 Claude completed an independent Day 3 review. The authorized corrections were applied in this working copy. Any results Claude produced in a review container are not Aegis VM test evidence.
 
-Comprehensive automated traffic validation, IPv6 testing, anti-spoofing testing, and the Python analyzer remain pending.
+### Day 4 development static checks
+
+These checks were performed on the Windows working copy during Day 4 implementation. They are not Ubuntu VM runtime results.
+
+- Working tree started clean at commit `4286193`.
+- Python 3.12 syntax compilation of `tests/firewall_validation.py` succeeded.
+- `tests/expected_flows.json` parsed successfully and contains 31 unique flow IDs.
+- Every expected counter comment in that JSON exists in `firewall/aegis.nft`.
+- Bash syntax checks succeeded for `lab/common.sh`, `lab/setup.sh`, `lab/teardown.sh`, `lab/apply-firewall.sh`, `tests/baseline.sh`, and `tests/validate-firewall.sh`.
+- `firewall/aegis.approved.txt` was confirmed absent.
+- After the ChatGPT Day 4 review corrections, Python compilation, JSON parsing, counter-comment checks, and Bash syntax checks were repeated successfully.
+- Claude completed an independent Day 4 implementation review in a disposable Ubuntu 6.8 scratch environment. Those results are not Aegis VM evidence. Claude reported that all 31 tests passed after a tcpdump capture-timing correction.
+- Applied Claude's targeted Day 4 corrections: `tcpdump --immediate-mode`, safer report version lookups, cleanup signal handling, identity clearing, spoof-probe reply-check removal, and documentation updates.
+
+No setup, teardown, baseline, installer, nftables, namespace, forwarding, or validation traffic commands were run on the Windows host during implementation.
+
+### Day 4 user-reported normal validation results
+
+These results were reported by the user from the isolated Aegis Ubuntu VM. They are actual Aegis VM evidence. They are distinct from Claude's independent scratch-environment results. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository. No packet counts, ping counts, command output, or runtime timestamps were provided beyond these statements.
+
+- All nine transferred implementation files passed SHA-256 integrity verification inside Ubuntu.
+- The revised setup, baseline, and firewall installer succeeded.
+- The human-approved stateless firewall ruleset was established in the actual VM.
+- Approved snapshot size: 1,873 bytes.
+- Approved snapshot SHA-256: `9a7e74299ce21dadfaa7554e1d94d36e89f3de11110c9b50ada4c99d0f0d921d`.
+- Initial validation run: 30 PASS, 0 FAIL, 1 ERROR, 0 SKIP. The employee-to-server UDP/443 probe subprocess exceeded its deadline. The exact cause was not confirmed.
+- Second validation run: 31 PASS, 0 FAIL, 0 ERROR, 0 SKIP.
+- Third validation run: 31 PASS, 0 FAIL, 0 ERROR, 0 SKIP.
+- No implementation or firewall policy changes were made between these runs.
+- All three runs reported successful cleanup, with IPv4 forwarding restored to zero.
+- Final approved policy comparisons and VM root firewall comparisons succeeded.
+- IPv4 anti-spoofing tests and IPv6 runtime INPUT filtering passed.
+- IPv6 forwarding was verified through configuration inspection, not forwarded IPv6 traffic.
+- Final teardown succeeded, all four namespaces were removed, and the external adapter remained administratively down.
+- A Ctrl+C interruption test was attempted, but its execution and separate evidence were not confirmed.
+
+The approved snapshot was reconstructed on Windows and matched the exact original VM SHA-256 checksum and byte count.
+
+The normal Day 4 validation milestone is complete.
 
 ## Unresolved issues
 
 - Review of the revised Day 2 files is pending.
-- Comprehensive automated traffic validation remains pending.
-- IPv6 testing remains pending.
-- Anti-spoofing testing remains pending.
 - Test listeners expired during later Day 3 capture testing.
-- Day 4 validation suite is not started.
+- Day 4 Ctrl+C interruption verification was attempted, but execution and separate evidence were not confirmed.
+- Live-connection anti-spoofing is not implemented.
+- Weakened-policy experiments remain pending.
 - Python analyzer is not started.
 - `docs/security-requirements.md`, `docs/learning-log.md`, and `AI-USAGE.md` were not present in the working copy and were not created.
 - `SIGKILL` cannot be handled by the baseline cleanup traps.
@@ -110,7 +162,8 @@ Comprehensive automated traffic validation, IPv6 testing, anti-spoofing testing,
 
 ## Next steps
 
-1. Keep the Day 3 automation lifecycle and safety-check results distinct from the earlier manual traffic validation.
-2. Comprehensive automated traffic validation, IPv6 testing, and anti-spoofing testing remain pending.
-3. Record any later actual results. Do not invent results.
-4. Do not treat the Day 4 validation suite or the Python analyzer as complete.
+1. Keep Day 3 results, Claude scratch-environment results, and actual Day 4 Aegis VM results distinct.
+2. Carry forward Day 4 interruption verification. Do not treat the attempted Ctrl+C test as confirmed.
+3. Carry forward live-connection anti-spoofing and weakened-policy testing.
+4. Do not treat the Python analyzer as complete.
+5. Record any later actual results. Do not invent results.
