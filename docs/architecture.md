@@ -1,6 +1,6 @@
 # Aegis architecture
 
-This document describes the isolated lab topology used by Aegis. Day 2 covers namespace wiring and a controlled forwarding baseline. Day 3 adds an nftables policy loaded only in `aeg-fw`. Day 4 adds a runtime validation suite. The normal Day 4 validation milestone is complete. The Python analyzer remains out of scope.
+This document describes the isolated lab topology used by Aegis. Day 2 covers namespace wiring and a controlled forwarding baseline. Day 3 adds an nftables policy loaded only in `aeg-fw`. Day 4 adds a runtime validation suite. The normal Day 4 validation milestone is complete. Day 5 Session 1 adds an offline static flow evaluator. Day 6 structural risk checks remain out of scope.
 
 ## Purpose
 
@@ -107,6 +107,13 @@ The installer reuses isolation and namespace-ownership checks, requires a comple
 | `tests/firewall_validation.py` | Day 4 runtime validation engine. Keeps the main process in the VM root namespace and runs probes through `ip netns exec`. |
 | `tests/expected_flows.json` | Declarative expected traffic flows for Day 4 and later analyzer reuse. |
 | `docs/validation.md` | Day 4 methodology, usage, evidence, recovery, and limitations. |
+| `analyzer/parser.py` | Day 5 Session 1 nftables JSON and expected-flow reader. |
+| `analyzer/model.py` | Day 5 shared rule model and three-valued matching. |
+| `analyzer/evaluator.py` | Day 5 packet builder and chain walker. |
+| `analyzer/main.py` | Day 5 Session 1 command-line runner and terminal report. |
+| `tests/fixtures/nftables-ruleset.json` | Genuine VM-derived nftables JSON fixture for offline analysis. |
+| `tests/test_analyzer.py` | Day 5 Session 1 offline unit tests. |
+| `docs/analyzer.md` | Preliminary Day 5 Session 1 usage, semantics, evidence, and limitations. |
 
 ## User-reported Ubuntu 24.04.5 LTS results
 
@@ -163,7 +170,7 @@ The user reported these results from the isolated Ubuntu 24.04.5 LTS VM. They ar
 
 ## Baseline versus later work
 
-The Day 2 networking baseline is complete. Day 3 user-reported automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. The normal Day 4 validation milestone is complete. Interruption verification, weakened-policy testing, and the Python analyzer remain pending.
+The Day 2 networking baseline is complete. Day 3 user-reported automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. The normal Day 4 validation milestone is complete. Day 5 Session 1 static flow evaluation and offline unit testing succeeded in the isolated Ubuntu VM. Interruption verification, weakened-policy runtime experiments, and Day 6 structural risk checks remain pending.
 
 ## Day 4 validation
 
@@ -191,12 +198,37 @@ The user reported these Day 4 results from the isolated Aegis Ubuntu VM. They ar
 
 The approved snapshot was reconstructed on Windows and matched the exact original VM SHA-256 checksum and byte count.
 
+## Day 5 Session 1 static flow evaluator
+
+The Day 5 Session 1 analyzer reads `tests/fixtures/nftables-ruleset.json` and `tests/expected_flows.json`. It evaluates eligible flows offline and does not send traffic. Details are in `docs/analyzer.md`.
+
+These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT. They are Day 5 static evaluator and offline unit-test results. They are not Day 4 traffic-validation results. Claude scratch-environment results are not Aegis VM evidence. Raw Day 5 report files remain inside the VM and have not been transferred into the Windows repository.
+
+- Python 3.12.3
+- All eight transferred files verified against their SHA-256 manifest before copying, after copying, and after testing
+- Analyzer exit code 0
+- 28/28 eligible static flows matched their expected verdict and deciding rule
+- 2/2 representative TCP reply packets matched
+- Three runtime-only records explicitly excluded
+- Zero flow violations, weaknesses, or unknowns
+- Unit test exit code 0
+- All 29 automated unit tests completed successfully in 0.034 seconds
+
+An initial invocation used `-8` instead of `-B`. Python rejected that command before the analyzer executed. This was a command-entry error, not an analyzer failure.
+
+Evidence directory: `~/aegis-day5-session1/`
+
+- `analyzer-report.txt` SHA-256: `5383ae022037a616f3dd4cdc9d957f19f9bd3bfd7c31229437fea8938e983b83`
+- `unit-tests.txt` SHA-256: `bc7f61259e2cf225466efaccd979d647ab46a4253cbf41535e91319aa1319999`
+
+The genuine ruleset fixture is unchanged. SHA-256: `259e2d60dbd4c562aa6d658c803e954bdac58cbeead12b13ccd691f0eae94368`.
+
 ## Out of scope
 
 - Day 4 interruption verification
 - Live-connection anti-spoofing
-- Weakened-policy execution
-- Python traffic analyzer
+- Weakened-policy runtime experiments
+- Day 6 structural risk checks and final reporting
 
 ## Safe test sequence (Ubuntu VM only)
 
@@ -210,3 +242,10 @@ Run these only after the VM network adapters are disconnected and the scripts ha
 6. `sudo bash tests/validate-firewall.sh`
 7. `sudo bash lab/teardown.sh`
 8. Record actual results in `PROJECT_STATUS.md`. Do not treat static checks, Claude scratch-environment results, or manual observations as automated Aegis VM validation evidence.
+
+Day 5 Session 1 analysis is separate from that traffic sequence:
+
+```text
+python3 -m analyzer.main
+python3 -B -m unittest discover -s tests -p 'test_analyzer.py' -v
+```

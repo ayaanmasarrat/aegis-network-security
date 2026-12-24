@@ -50,6 +50,18 @@ These files implement the Day 4 validation suite. The normal Day 4 validation mi
 
 The Python analyzer was not implemented. Weakened-policy execution was not implemented.
 
+### Day 5 Session 1 files written on the Windows working copy
+
+These files implement the Day 5 Session 1 offline flow evaluator. Session 1 static evaluation and unit testing later succeeded in the isolated Ubuntu VM. Day 6 structural risk checks and final reporting are not implemented.
+
+- Added `analyzer/parser.py`, `analyzer/model.py`, `analyzer/evaluator.py`, and `analyzer/main.py`.
+- Added the genuine VM-derived fixture `tests/fixtures/nftables-ruleset.json`.
+- Added `tests/test_analyzer.py`.
+- Added preliminary `docs/analyzer.md`.
+- Applied ChatGPT Session 1 review corrections for unsupported-feature handling, ruleset-structure validation, packet semantics, input validation, tests, and the preliminary report.
+
+The genuine fixture SHA-256 is `259e2d60dbd4c562aa6d658c803e954bdac58cbeead12b13ccd691f0eae94368`.
+
 ## Tests performed
 
 ### Day 2 prior manual observations (not script tests)
@@ -146,7 +158,32 @@ These results were reported by the user from the isolated Aegis Ubuntu VM. They 
 
 The approved snapshot was reconstructed on Windows and matched the exact original VM SHA-256 checksum and byte count.
 
-The normal Day 4 validation milestone is complete.
+The normal Day 4 validation milestone is complete. These Day 4 results are actual Aegis VM traffic-validation evidence.
+
+### Day 5 Session 1 Ubuntu results
+
+These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT. They are Day 5 static evaluator and offline unit-test results performed inside Ubuntu. They are not Day 4 traffic-validation results. They are distinct from Claude's independent scratch-environment results. Raw Day 5 report files remain inside the VM and have not been transferred into the Windows repository.
+
+- Python 3.12.3
+- All eight transferred files verified against their SHA-256 manifest before copying, after copying, and after testing
+- Analyzer exit code 0
+- 28/28 eligible static flows matched their expected verdict and deciding rule
+- 2/2 representative TCP reply packets matched
+- Three runtime-only records explicitly excluded
+- Zero flow violations, weaknesses, or unknowns
+- Unit test exit code 0
+- All 29 automated unit tests completed successfully in 0.034 seconds
+
+An initial invocation used `-8` instead of `-B`. Python rejected that command before the analyzer executed. This was a command-entry error, not an analyzer failure.
+
+Evidence directory: `~/aegis-day5-session1/`
+
+- `analyzer-report.txt` SHA-256: `5383ae022037a616f3dd4cdc9d957f19f9bd3bfd7c31229437fea8938e983b83`
+- `unit-tests.txt` SHA-256: `bc7f61259e2cf225466efaccd979d647ab46a4253cbf41535e91319aa1319999`
+
+The genuine ruleset fixture is unchanged.
+
+Day 5 Session 1 is complete.
 
 ## Unresolved issues
 
@@ -154,16 +191,17 @@ The normal Day 4 validation milestone is complete.
 - Test listeners expired during later Day 3 capture testing.
 - Day 4 Ctrl+C interruption verification was attempted, but execution and separate evidence were not confirmed.
 - Live-connection anti-spoofing is not implemented.
-- Weakened-policy experiments remain pending.
-- Python analyzer is not started.
+- Weakened-policy runtime experiments remain pending.
+- Day 6 structural risk checks and final reporting remain pending.
+- Day 5 Session 1 is complete. Do not treat Session 1 as a completed structural risk analyzer.
 - `docs/security-requirements.md`, `docs/learning-log.md`, and `AI-USAGE.md` were not present in the working copy and were not created.
 - `SIGKILL` cannot be handled by the baseline cleanup traps.
 - OUTPUT policy accept is an intentional MVP limitation.
 
 ## Next steps
 
-1. Keep Day 3 results, Claude scratch-environment results, and actual Day 4 Aegis VM results distinct.
+1. Keep Day 3 results, Claude scratch-environment results, actual Day 4 Aegis VM traffic-validation results, and actual Day 5 Session 1 Ubuntu static-evaluation results distinct.
 2. Carry forward Day 4 interruption verification. Do not treat the attempted Ctrl+C test as confirmed.
-3. Carry forward live-connection anti-spoofing and weakened-policy testing.
-4. Do not treat the Python analyzer as complete.
-5. Record any later actual results. Do not invent results.
+3. Carry forward live-connection anti-spoofing and weakened-policy runtime experiments.
+4. Carry forward Day 6 structural risk checks and final reporting.
+5. Record any later actual results. Do not invent results. Do not reconstruct the raw Day 5 VM report files.

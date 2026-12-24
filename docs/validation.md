@@ -4,7 +4,7 @@ This document describes the Day 4 runtime validation suite. The suite checks tha
 
 The normal Day 4 validation milestone is complete. The confirmed VM results below are user-reported actual Aegis VM evidence. Claude scratch-environment results are not Aegis VM evidence. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository.
 
-This is runtime firewall validation. It is not the Day 5 static firewall policy risk analyzer.
+This is runtime firewall validation. Day 5 Session 1 static flow evaluation is implemented and verified. Day 6 structural risk analysis remains pending.
 
 ## Purpose
 
@@ -169,7 +169,7 @@ Selected captures are taken inside `aeg-fw` on internal interfaces only:
 
 Captures use flow-specific filters. The engine waits until `tcpdump` reports that it is listening, then records readiness, process exit status, read status, matching ingress and egress observations, and kernel capture-drop statistics. Missing or invalid capture evidence is not treated as successful capture validation. Captures can still miss packets if startup is late. Capture files are supporting evidence, not a replacement for counter checks.
 
-A read-only nftables JSON export is stored as `nftables-ruleset.json` for later analyzer input. The Day 5 analyzer is not implemented.
+A read-only nftables JSON export is stored as `nftables-ruleset.json`. Day 5 Session 1 uses a genuine VM-derived copy of that export as the offline analyzer fixture. Day 6 structural risk analysis remains pending.
 
 ## Results and evidence contents
 
@@ -246,11 +246,11 @@ The suite does not use indiscriminate process termination.
 - Connection tracking is cleared once before traffic testing, while forwarding is still disabled.
 - An overall `PASS` requires every essential test to pass, successful cleanup, a successful final policy comparison, and a successful VM root firewall comparison. Only the optional IPv6 packet test may be skipped, and only when inspection succeeds and IPv6 link-local addresses are absent.
 - Live-connection anti-spoofing and weakened-policy experiments remain pending.
-- The Day 5 static analyzer is not implemented.
+- Day 5 Session 1 static flow evaluation is implemented and verified. Day 6 structural risk analysis remains pending.
 
 ## Day 5 compatibility
 
-`tests/expected_flows.json` records source, destination, interfaces where relevant, protocol, port, expected result, and expected counter information so a later static analyzer can reuse the same security requirements.
+`tests/expected_flows.json` records source, destination, interfaces where relevant, protocol, port, expected result, and expected counter information. Day 5 Session 1 reuses those flow records for offline static evaluation. Day 6 structural risk analysis remains pending. See `docs/analyzer.md`.
 
 ## Status distinction
 
@@ -258,4 +258,6 @@ The suite does not use indiscriminate process termination.
 - Claude scratch-environment results remain distinct from actual Aegis VM evidence.
 - The normal Day 4 validation milestone is complete.
 - Interruption verification and weakened-policy testing are carried forward.
-- The Python static policy risk analyzer has not been implemented.
+- Day 5 Session 1 static flow evaluation is implemented and verified.
+- Day 6 structural risk analysis remains pending.
+- The Day 4 results in this document remain historical runtime traffic-validation evidence.

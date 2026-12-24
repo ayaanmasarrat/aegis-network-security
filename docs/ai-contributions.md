@@ -1,5 +1,71 @@
 # AI contributions
 
+## Day 5 Session 1 documentation update (2026-12-23)
+
+An AI coding assistant updated Day 5 Session 1 documentation in the local Aegis repository working copy after the user reported confirmed Ubuntu results.
+
+### What the assistant did
+
+- Read the existing Day 2, Day 3, and Day 4 documentation before making changes.
+- Updated `README.md`, `PROJECT_STATUS.md`, `docs/architecture.md`, and this contribution log.
+- Created preliminary `docs/analyzer.md` for the current Session 1 implementation, supported semantics, usage, evidence, and limitations.
+- Recorded only the Day 5 Session 1 results confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT.
+
+### What the assistant did not do
+
+- Did not modify analyzer implementation files, tests, the genuine fixture, firewall policies, or Git history.
+- Did not stage, commit, push, pull, merge, or publish Git changes.
+- Did not rerun the analyzer or unit tests for this documentation update.
+- Did not transfer, reconstruct, or fabricate the raw Day 5 VM report files.
+- Did not implement Day 6 structural risk checks or final reporting.
+- Did not treat Claude scratch-environment results as Aegis VM evidence.
+
+### Test status
+
+The assistant did not execute the Day 5 analyzer during this documentation update.
+
+The following Day 5 Session 1 results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT. They are static evaluator and offline unit-test results performed inside Ubuntu. They are not Day 4 traffic-validation results. Claude scratch-environment results are not Aegis VM evidence. Raw Day 5 report files remain inside the VM and have not been transferred to Windows.
+
+- Python 3.12.3
+- All eight transferred files verified against their SHA-256 manifest before copying, after copying, and after testing
+- Analyzer exit code 0
+- 28/28 eligible static flows matched their expected verdict and deciding rule
+- 2/2 representative TCP reply packets matched
+- Three runtime-only records explicitly excluded
+- Zero flow violations, weaknesses, or unknowns
+- Unit test exit code 0
+- All 29 automated unit tests completed successfully in 0.034 seconds
+
+An initial invocation used `-8` instead of `-B`. Python rejected that command before the analyzer executed. This was a command-entry error, not an analyzer failure.
+
+Evidence directory: `~/aegis-day5-session1/`
+
+- `analyzer-report.txt` SHA-256: `5383ae022037a616f3dd4cdc9d957f19f9bd3bfd7c31229437fea8938e983b83`
+- `unit-tests.txt` SHA-256: `bc7f61259e2cf225466efaccd979d647ab46a4253cbf41535e91319aa1319999`
+
+The genuine ruleset fixture is unchanged.
+
+Day 5 Session 1 is complete. Weakened-policy runtime experiments and Day 6 structural risk checks remain pending. Previously verified Day 4 VM traffic-validation results remain distinct from these Day 5 results.
+
+## Day 5 Session 1 implementation (2026-12-23)
+
+An AI coding assistant drafted the Day 5 Session 1 analyzer files in the local Aegis repository working copy.
+
+### What the assistant did
+
+- Copied the genuine VM-derived JSON fixture byte-for-byte into `tests/fixtures/nftables-ruleset.json`.
+- Created `analyzer/parser.py`, `analyzer/model.py`, `analyzer/evaluator.py`, `analyzer/main.py`, and `tests/test_analyzer.py`.
+- Applied ChatGPT Session 1 review corrections before VM testing.
+- Did not execute the analyzer on the Windows host, because no usable Python interpreter was available there.
+
+### What the assistant did not do
+
+- Did not install software, send network traffic, or modify the genuine fixture after the verified copy.
+- Did not stage, commit, push, pull, merge, or publish Git changes.
+- Did not implement Day 6 structural risk checks.
+
+The later Ubuntu Session 1 results are recorded in the documentation update above. Those results were not observed by the Windows implementation work.
+
 ## Day 4 milestone (2026-12-23)
 
 An AI coding assistant drafted the Day 4 validation-suite files in the local Aegis repository working copy.
