@@ -3,7 +3,7 @@
 import ipaddress
 import json
 
-from analyzer.model import Chain, Condition, Rule, Ruleset
+from analyzer.model import CONNTRACK_PRIO, Chain, Condition, Rule, Ruleset
 
 
 class InputError(Exception):
@@ -48,7 +48,7 @@ ENDPOINT_ZONES = ("employee", "server", "guest")
 def load_json_file(path):
     try:
         with open(path, "r", encoding="utf-8") as handle:
-            return json.load(handle)
+            return json.load(handle, parse_constant=_reject_json_constant)
     except FileNotFoundError as exc:
         raise InputError("File not found: %s" % path) from exc
     except json.JSONDecodeError as exc:
@@ -57,6 +57,14 @@ def load_json_file(path):
         raise InputError("Could not decode %s as UTF-8." % path) from exc
     except OSError as exc:
         raise InputError("Could not read %s: %s" % (path, exc)) from exc
+    except ValueError as exc:
+        raise InputError("Malformed JSON in %s: %s" % (path, exc)) from exc
+    except RecursionError as exc:
+        raise InputError("JSON in %s is nested too deeply." % path) from exc
+
+
+def _reject_json_constant(value):
+    raise ValueError("unsupported JSON constant %s" % value)
 
 
 def parse_ruleset(data):
@@ -64,6 +72,17 @@ def parse_ruleset(data):
         raise InputError("nftables JSON has an unexpected structure.")
     if not data["nftables"]:
         raise InputError("nftables JSON contains no objects.")
+    try:
+        return _parse_ruleset_body(data)
+    except InputError:
+        raise
+    except RecursionError as exc:
+        raise InputError("nftables JSON is nested too deeply.") from exc
+    except (TypeError, KeyError, AttributeError, ValueError) as exc:
+        raise InputError("nftables JSON has an unexpected nested structure.") from exc
+
+
+def _parse_ruleset_body(data):
 
     ruleset = Ruleset()
     tables = []
@@ -75,6 +94,9 @@ def parse_ruleset(data):
             continue
         kind = next(iter(item))
         body = item[kind]
+        if kind != "metainfo" and not isinstance(body, dict):
+            _mark_incomplete(ruleset, "malformed %s object" % kind)
+            continue
         if kind == "metainfo":
             continue
         if kind == "table":
@@ -119,12 +141,24 @@ def parse_ruleset(data):
             raise InputError("Rule refers to missing chain %s." % rule.chain)
         chain.rules.append(rule)
 
+    _mark_stage_unsupported(ruleset)
     return ruleset
 
 
 def parse_flows(data):
     if not isinstance(data, dict):
         raise InputError("expected_flows.json has an unexpected structure.")
+    try:
+        return _parse_flows_body(data)
+    except InputError:
+        raise
+    except RecursionError as exc:
+        raise InputError("expected_flows.json is nested too deeply.") from exc
+    except (TypeError, KeyError, AttributeError, ValueError) as exc:
+        raise InputError("expected_flows.json has an unexpected nested structure.") from exc
+
+
+def _parse_flows_body(data):
     topology = data.get("topology")
     flows = data.get("flows")
     if not isinstance(topology, dict):
@@ -144,8 +178,11 @@ def parse_flows(data):
             raise InputError("Flow record %s is missing an id." % index)
         if flow_id in seen:
             raise InputError("Duplicate flow id %s." % flow_id)
+        if flow_id.endswith(" reply"):
+            raise InputError("Flow id %s is ambiguous because it ends with ' reply'." % flow_id)
         seen.add(flow_id)
         _validate_flow(flow, topology)
+        _validate_nested_flow_values(flow)
     return data
 
 
@@ -233,6 +270,8 @@ def _parse_rule(ruleset, body, positions):
         _mark_incomplete(ruleset, "unsupported rule fields in chain %s" % chain_name)
     positions[chain_name] = positions.get(chain_name, 0) + 1
     comment = body.get("comment")
+    if comment is not None and not _comment_ok(comment):
+        raise InputError("Rule in chain %s has a malformed comment." % chain_name)
     conditions = []
     verdicts = []
     unsupported = False
@@ -249,6 +288,8 @@ def _parse_rule(ruleset, body, positions):
         key = next(iter(expr))
         value = expr[key]
         if key == "comment" and not comment:
+            if not _comment_ok(value):
+                raise InputError("Rule in chain %s has a malformed comment." % chain_name)
             comment = value
             continue
         if key == "counter":
@@ -309,7 +350,7 @@ def _parse_match(body):
 
     kind = None
     if isinstance(left, dict) and "meta" in left:
-        if set(left) != {"meta"} or not isinstance(left["meta"], dict):
+        if set(left) != {"meta"} or not isinstance(left["meta"], dict) or set(left["meta"]) != {"key"}:
             return Condition("unsupported", unsupported=True, detail="unsupported meta match")
         key = left["meta"].get("key")
         if key in ("iifname", "oifname", "nfproto"):
@@ -320,6 +361,8 @@ def _parse_match(body):
         payload = left["payload"]
         if set(left) != {"payload"} or not isinstance(payload, dict):
             return Condition("unsupported", unsupported=True, detail="malformed payload")
+        if set(payload) != {"protocol", "field"}:
+            return Condition("unsupported", unsupported=True, detail="unsupported payload keys")
         mapping = {
             ("ip", "saddr"): "ip_saddr",
             ("ip", "daddr"): "ip_daddr",
@@ -333,7 +376,7 @@ def _parse_match(body):
         if not kind:
             return Condition("unsupported", unsupported=True, detail="unsupported payload")
     elif isinstance(left, dict) and "ct" in left:
-        if set(left) != {"ct"} or not isinstance(left["ct"], dict):
+        if set(left) != {"ct"} or not isinstance(left["ct"], dict) or set(left["ct"]) != {"key"}:
             return Condition("unsupported", unsupported=True, detail="unsupported ct match")
         if left["ct"].get("key") == "state":
             kind = "ct_state"
@@ -360,9 +403,12 @@ def _parse_flag_mask(body, right):
         return None
     payload = body[0]
     mask = body[1]
-    if not isinstance(payload, dict) or payload.get("payload", {}).get("protocol") != "tcp":
+    inner = payload.get("payload") if isinstance(payload, dict) else None
+    if not isinstance(payload, dict) or set(payload) != {"payload"} or not isinstance(inner, dict):
         return None
-    if payload.get("payload", {}).get("field") != "flags":
+    if set(inner) != {"protocol", "field"}:
+        return None
+    if inner.get("protocol") != "tcp" or inner.get("field") != "flags":
         return None
     if not _flag_names_ok(mask) or not _flag_names_ok(right):
         return None
@@ -377,6 +423,8 @@ def _flag_names_ok(value):
 
 
 def _right_hand_problem(kind, op, right):
+    if kind == "ct_state" and isinstance(right, list) and op in ("==", "!="):
+        return "ambiguous ct state list"
     if isinstance(right, str) and right.startswith("@"):
         return "named-set reference"
     if isinstance(right, dict):
@@ -551,6 +599,8 @@ def _validate_flow(flow, topology):
         port = flow.get("port", destination.get("port"))
         if not _port_ok(port):
             raise InputError("Flow %s has an invalid port." % flow["id"])
+        if "port" in flow and "port" in destination and flow.get("port") != destination.get("port"):
+            raise InputError("Flow %s has conflicting port values." % flow["id"])
         if flow.get("protocol") != kind:
             raise InputError("Flow %s has an inconsistent protocol." % flow["id"])
     if "source_port" in flow and not _port_ok(flow.get("source_port")):
@@ -575,3 +625,51 @@ def _validate_endpoint(flow_id, endpoint, topology, role):
         raise InputError("Flow %s has an invalid firewall address." % flow_id)
     if "port" in endpoint and not _port_ok(endpoint.get("port")):
         raise InputError("Flow %s has an invalid %s port." % (flow_id, role))
+    for field, value in endpoint.items():
+        if isinstance(value, (dict, list)):
+            raise InputError("Flow %s has a nested %s %s value." % (flow_id, role, field))
+
+
+def _validate_nested_flow_values(flow):
+    for field, value in flow.items():
+        if field in ("source", "destination", "firewall_interfaces", "counter", "established_counter"):
+            if value is not None and not isinstance(value, dict):
+                raise InputError("Flow %s has a malformed %s value." % (flow["id"], field))
+            if isinstance(value, dict):
+                for nested_key, nested_value in value.items():
+                    if isinstance(nested_value, (dict, list)):
+                        raise InputError("Flow %s has a nested %s.%s value." % (flow["id"], field, nested_key))
+            continue
+        if isinstance(value, (dict, list)):
+            raise InputError("Flow %s has a nested %s value." % (flow["id"], field))
+
+
+def _comment_ok(value):
+    if not isinstance(value, str) or not value:
+        return False
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _mark_stage_unsupported(ruleset):
+    for chain in ruleset.chains.values():
+        for rule in chain.rules:
+            if chain.hook == "prerouting" and any(condition.kind == "oifname" for condition in rule.conditions):
+                rule.unsupported = True
+                _mark_incomplete(
+                    ruleset,
+                    "prerouting output-interface match on %s" % rule.label(),
+                )
+            if (
+                chain.prio is not None
+                and chain.prio <= CONNTRACK_PRIO
+                and any(condition.kind == "ct_state" for condition in rule.conditions)
+            ):
+                rule.unsupported = True
+                _mark_incomplete(
+                    ruleset,
+                    "connection-state match before connection tracking on %s" % rule.label(),
+                )

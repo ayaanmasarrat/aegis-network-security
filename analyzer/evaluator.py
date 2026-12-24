@@ -1,6 +1,6 @@
 """Build packets from expected flows and walk nftables chains."""
 
-from analyzer.model import FALSE, TRUE, UNKNOWN, Packet
+from analyzer.model import CONNTRACK_PRIO, FALSE, TRUE, UNKNOWN, Packet
 
 
 RUNTIME_ONLY_KINDS = {"snapshot", "ipv6-forward"}
@@ -37,13 +37,25 @@ class FlowResult:
 
 
 class Finding:
-    def __init__(self, kind, flow_id, detail, chain=None, comment=None, position=None):
+    def __init__(
+        self,
+        kind,
+        flow_id,
+        detail,
+        chain=None,
+        comment=None,
+        position=None,
+        provenance="flow",
+        provisional=False,
+    ):
         self.kind = kind
         self.flow_id = flow_id
         self.detail = detail
         self.chain = chain
         self.comment = comment
         self.position = position
+        self.provenance = provenance
+        self.provisional = provisional
 
 
 def evaluate_flows(ruleset, flows_doc):
@@ -76,7 +88,16 @@ def evaluate_flows(ruleset, flows_doc):
             incomplete.append("unresolved flow %s" % flow_id)
 
         if flow.get("established_counter"):
-            reply = build_reply_packet(flow, topology, packet)
+            try:
+                reply = build_reply_packet(flow, topology, packet)
+            except ValueError as exc:
+                reply_id = flow_id + " reply"
+                results.append(
+                    FlowResult(reply_id, "UNKNOWN", detail=str(exc), provisional=True, reply=True)
+                )
+                findings.append(Finding("UNKNOWN", reply_id, str(exc), provenance="flow"))
+                incomplete.append("unresolved reply for %s" % flow_id)
+                continue
             reply_outcome = evaluate_packet(ruleset, reply, flow, reply=True)
             reply_outcome.flow_id = flow_id + " reply"
             reply_outcome.reply = True
@@ -188,6 +209,9 @@ def evaluate_packet(ruleset, packet, flow, reply=False):
     first = _walk_chain(prerouting, packet)
     if first["status"] == "UNKNOWN":
         ruleset.incomplete_reasons.append("unresolved prerouting evaluation")
+        if first.get("stage_unsupported"):
+            ruleset.incomplete_reasons.append("prerouting stage condition is outside the supported model")
+            ruleset.globally_unsupported = True
         return FlowResult(
             flow.get("id"),
             "UNKNOWN",
@@ -218,8 +242,8 @@ def evaluate_packet(ruleset, packet, flow, reply=False):
     chain = ruleset.chain_by_hook(hook)
     second = _walk_chain(chain, packet)
     if second["status"] == "UNKNOWN":
-        if "outbound interface" in (second["detail"] or "") or "oifname" in (second["detail"] or ""):
-            ruleset.incomplete_reasons.append("prerouting or input oifname is outside the supported model")
+        if second.get("stage_unsupported"):
+            ruleset.incomplete_reasons.append("stage-specific condition is outside the supported model")
             ruleset.globally_unsupported = True
         return FlowResult(
             flow.get("id"),
@@ -259,6 +283,11 @@ def _walk_chain(chain, packet):
             detail = "could not evaluate %s" % rule.label()
             if not packet.oif_known and any(condition.kind == "oifname" for condition in rule.conditions):
                 detail = "outbound interface is not established for %s" % rule.label()
+            stage_unsupported = (not packet.oif_known and any(condition.kind == "oifname" for condition in rule.conditions)) or (
+                chain.prio is not None
+                and chain.prio <= CONNTRACK_PRIO
+                and any(condition.kind == "ct_state" for condition in rule.conditions)
+            )
             return {
                 "status": "UNKNOWN",
                 "detail": detail,
@@ -266,6 +295,7 @@ def _walk_chain(chain, packet):
                 "comment": rule.comment,
                 "verdict": None,
                 "position": rule.position,
+                "stage_unsupported": stage_unsupported,
             }
         if rule.verdict == "drop":
             return {

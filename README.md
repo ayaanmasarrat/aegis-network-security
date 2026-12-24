@@ -1,6 +1,6 @@
 # Aegis
 
-Aegis is an isolated network-lab project for learning and demonstrating segmented routing and a first firewall policy. Three endpoint zones connect only through a firewall namespace. The Day 2 networking baseline is complete. Day 3 adds an nftables policy file and installer. User-reported Day 3 automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. The normal Day 4 firewall validation milestone is complete. Day 5 Session 1 static flow evaluation and offline unit testing succeeded in the isolated Ubuntu VM. Interruption verification, live-connection anti-spoofing, weakened-policy testing, and Day 6 structural risk checks remain pending.
+Aegis is an isolated network-lab project for learning and demonstrating segmented routing and a first firewall policy. Three endpoint zones connect only through a firewall namespace. The Day 2 networking baseline is complete. Day 3 adds an nftables policy file and installer. User-reported Day 3 automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. The normal Day 4 firewall validation milestone is complete. Day 5 Session 1 static flow evaluation and offline unit testing succeeded in the isolated Ubuntu VM. Day 6 structural risk analysis, reporting, and offline unit testing succeeded in the isolated Ubuntu VM. Interruption verification, live-connection anti-spoofing, and weakened-policy runtime experiments remain pending.
 
 ## Purpose
 
@@ -46,17 +46,18 @@ Day 4 validation-suite files:
 - `docs/validation.md`
 - `firewall/aegis.approved.txt`
 
-Day 5 Session 1 analyzer files:
+Analyzer files:
 
 - `analyzer/parser.py`
 - `analyzer/model.py`
 - `analyzer/evaluator.py`
+- `analyzer/checks.py`
 - `analyzer/main.py`
 - `tests/fixtures/nftables-ruleset.json`
 - `tests/test_analyzer.py`
 - `docs/analyzer.md`
 
-The Session 1 analyzer is an offline flow evaluator for a documented subset of nftables. It is not a general nftables analyzer. Day 6 structural risk checks and final reporting remain pending.
+The analyzer is an offline flow evaluator and bounded structural risk analyzer for a documented subset of nftables. It is not a general nftables analyzer. A clean report does not prove universal firewall security.
 
 The installer may use the Python standard library only to parse nftables JSON. The Day 4 engine and the Day 5 analyzer also use only the Python standard library.
 
@@ -178,7 +179,35 @@ Evidence directory: `~/aegis-day5-session1/`
 
 The genuine ruleset fixture is unchanged. SHA-256: `259e2d60dbd4c562aa6d658c803e954bdac58cbeead12b13ccd691f0eae94368`.
 
-Day 5 Session 1 is complete. Weakened-policy runtime experiments and Day 6 structural risk checks remain pending. See `docs/analyzer.md`.
+Day 5 Session 1 is complete. Day 6 structural analysis is recorded below. Weakened-policy runtime experiments remain pending. See `docs/analyzer.md`.
+
+### Day 6 Ubuntu results
+
+These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026. They are Day 6 static structural analysis and offline unit-test results performed inside Ubuntu. They are not Day 4 traffic-validation results. They are not Day 5 Session 1 results. Claude scratch-environment results, including the randomized 12,000-rule-pair coverage testing, are not Aegis VM evidence. Raw Day 6 report files remain inside the VM and have not been transferred to Windows. This document does not reconstruct those files.
+
+- 11/11 transfer file SHA-256 checks passed on read-only optical media, after copying, and after testing
+- 68/68 unit tests passed in 0.175 seconds. The user confirmed exit code 0. The saved test output was independently visible in the screenshot
+- Analyzer exit code 0
+- 28/28 eligible static flows matched their expected verdict and deciding rule
+- 2/2 representative TCP reply packets matched
+- Three runtime-only records explicitly excluded
+- Zero flow, reply, or structural violations, weaknesses, or unknowns
+- Zero provisional results and findings
+- Eight informational structural findings
+- Valid JSON report confirmed using `json.tool`
+- No network traffic sent
+
+Evidence directory: `~/aegis-day6/`
+
+- `unit-tests.txt` SHA-256: `bd5270aac4bc45db6867f846f2ef369c4acc9159f4d62c4f0c7b22c957764130`
+- `analyzer-report.txt` SHA-256: `646da648bcc0b468e5983953dc6276ca7482f93b67b06887918d6e6d986b8074`
+- `analyzer-report.json` SHA-256: `c7bd65bcde84ccef7795dd7b30ff614060b4cf269884ad730a96a5c4e81012fe`
+
+The genuine ruleset fixture is unchanged. SHA-256: `259e2d60dbd4c562aa6d658c803e954bdac58cbeead12b13ccd691f0eae94368`.
+
+Day 6 mutation tests were offline tests against copied configurations. They were not live network experiments. The analyzer remains bounded to the documented Aegis policy subset. A clean report does not prove universal firewall security.
+
+Day 6 Ubuntu verification is complete. Weakened-policy runtime experiments, live-connection anti-spoofing, and interruption verification remain pending.
 
 ## Isolated VM requirements
 
@@ -201,10 +230,11 @@ Run `tests/baseline.sh` before loading the firewall policy. After the policy is 
 
 Day 4 validation requires the human-reviewed `firewall/aegis.approved.txt` established from the installed VM ruleset. See `docs/validation.md`.
 
-Day 5 Session 1 analysis does not send traffic and does not replace the Day 4 validation sequence.
+Day 5 Session 1 and Day 6 analysis do not send traffic and do not replace the Day 4 validation sequence.
 
 ```text
 python3 -m analyzer.main
+python3 -m analyzer.main --json
 python3 -B -m unittest discover -s tests -p 'test_analyzer.py' -v
 ```
 
@@ -212,7 +242,6 @@ python3 -B -m unittest discover -s tests -p 'test_analyzer.py' -v
 
 - Day 4 interruption verification
 - Live-connection anti-spoofing and weakened-policy runtime experiments
-- Day 6 structural risk checks and final reporting
 - Additional documentation required by the project plan, including security requirements and a learning log
 
 See `PROJECT_STATUS.md` for current status and `docs/ai-contributions.md` for AI assistance notes.

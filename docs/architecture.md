@@ -1,6 +1,6 @@
 # Aegis architecture
 
-This document describes the isolated lab topology used by Aegis. Day 2 covers namespace wiring and a controlled forwarding baseline. Day 3 adds an nftables policy loaded only in `aeg-fw`. Day 4 adds a runtime validation suite. The normal Day 4 validation milestone is complete. Day 5 Session 1 adds an offline static flow evaluator. Day 6 structural risk checks remain out of scope.
+This document describes the isolated lab topology used by Aegis. Day 2 covers namespace wiring and a controlled forwarding baseline. Day 3 adds an nftables policy loaded only in `aeg-fw`. Day 4 adds a runtime validation suite. The normal Day 4 validation milestone is complete. Day 5 Session 1 adds an offline static flow evaluator. Day 6 adds bounded structural risk checks. Day 6 Ubuntu verification is complete.
 
 ## Purpose
 
@@ -108,12 +108,13 @@ The installer reuses isolation and namespace-ownership checks, requires a comple
 | `tests/expected_flows.json` | Declarative expected traffic flows for Day 4 and later analyzer reuse. |
 | `docs/validation.md` | Day 4 methodology, usage, evidence, recovery, and limitations. |
 | `analyzer/parser.py` | Day 5 Session 1 nftables JSON and expected-flow reader. |
-| `analyzer/model.py` | Day 5 shared rule model and three-valued matching. |
+| `analyzer/model.py` | Shared rule model, three-valued matching, and bounded `covers()`. |
 | `analyzer/evaluator.py` | Day 5 packet builder and chain walker. |
-| `analyzer/main.py` | Day 5 Session 1 command-line runner and terminal report. |
+| `analyzer/checks.py` | Day 6 bounded structural risk checks. |
+| `analyzer/main.py` | Command-line runner, terminal report, and JSON report. |
 | `tests/fixtures/nftables-ruleset.json` | Genuine VM-derived nftables JSON fixture for offline analysis. |
-| `tests/test_analyzer.py` | Day 5 Session 1 offline unit tests. |
-| `docs/analyzer.md` | Preliminary Day 5 Session 1 usage, semantics, evidence, and limitations. |
+| `tests/test_analyzer.py` | Offline unit tests, including Day 6 mutation tests against copied configurations. |
+| `docs/analyzer.md` | Analyzer usage, semantics, evidence, and limitations. |
 
 ## User-reported Ubuntu 24.04.5 LTS results
 
@@ -170,7 +171,7 @@ The user reported these results from the isolated Ubuntu 24.04.5 LTS VM. They ar
 
 ## Baseline versus later work
 
-The Day 2 networking baseline is complete. Day 3 user-reported automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. The normal Day 4 validation milestone is complete. Day 5 Session 1 static flow evaluation and offline unit testing succeeded in the isolated Ubuntu VM. Interruption verification, weakened-policy runtime experiments, and Day 6 structural risk checks remain pending.
+The Day 2 networking baseline is complete. Day 3 user-reported automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. The normal Day 4 validation milestone is complete. Day 5 Session 1 static flow evaluation and offline unit testing succeeded in the isolated Ubuntu VM. Day 6 structural analysis, reporting, and offline unit testing succeeded in the isolated Ubuntu VM. Interruption verification, live-connection anti-spoofing, and weakened-policy runtime experiments remain pending.
 
 ## Day 4 validation
 
@@ -223,12 +224,37 @@ Evidence directory: `~/aegis-day5-session1/`
 
 The genuine ruleset fixture is unchanged. SHA-256: `259e2d60dbd4c562aa6d658c803e954bdac58cbeead12b13ccd691f0eae94368`.
 
+## Day 6 structural analyzer
+
+The Day 6 analyzer reuses the genuine fixture and expected flows. It adds bounded structural risk checks and JSON reporting. It does not send traffic. Details are in `docs/analyzer.md`.
+
+These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026. They are Day 6 static structural analysis and offline unit-test results. They are not Day 4 traffic-validation results. They are not Day 5 Session 1 results. Claude scratch-environment results, including the randomized 12,000-rule-pair coverage testing, are not Aegis VM evidence. Raw Day 6 report files remain inside the VM and have not been transferred into the Windows repository. This document does not reconstruct those files.
+
+- 11/11 transfer file SHA-256 checks passed on read-only optical media, after copying, and after testing
+- 68/68 unit tests passed in 0.175 seconds. The user confirmed exit code 0. The saved test output was independently visible in the screenshot
+- Analyzer exit code 0
+- 28/28 eligible static flows matched their expected verdict and deciding rule
+- 2/2 representative TCP reply packets matched
+- Three runtime-only records explicitly excluded
+- Zero flow, reply, or structural violations, weaknesses, or unknowns
+- Zero provisional results and findings
+- Eight informational structural findings
+- Valid JSON report confirmed using `json.tool`
+- No network traffic sent
+
+Evidence directory: `~/aegis-day6/`
+
+- `unit-tests.txt` SHA-256: `bd5270aac4bc45db6867f846f2ef369c4acc9159f4d62c4f0c7b22c957764130`
+- `analyzer-report.txt` SHA-256: `646da648bcc0b468e5983953dc6276ca7482f93b67b06887918d6e6d986b8074`
+- `analyzer-report.json` SHA-256: `c7bd65bcde84ccef7795dd7b30ff614060b4cf269884ad730a96a5c4e81012fe`
+
+Day 6 mutation tests were offline tests against copied configurations. They were not live network experiments. The analyzer remains bounded to the documented Aegis policy subset. A clean report does not prove universal firewall security.
+
 ## Out of scope
 
 - Day 4 interruption verification
 - Live-connection anti-spoofing
 - Weakened-policy runtime experiments
-- Day 6 structural risk checks and final reporting
 
 ## Safe test sequence (Ubuntu VM only)
 
@@ -243,9 +269,10 @@ Run these only after the VM network adapters are disconnected and the scripts ha
 7. `sudo bash lab/teardown.sh`
 8. Record actual results in `PROJECT_STATUS.md`. Do not treat static checks, Claude scratch-environment results, or manual observations as automated Aegis VM validation evidence.
 
-Day 5 Session 1 analysis is separate from that traffic sequence:
+Day 5 Session 1 and Day 6 analysis are separate from that traffic sequence:
 
 ```text
 python3 -m analyzer.main
+python3 -m analyzer.main --json
 python3 -B -m unittest discover -s tests -p 'test_analyzer.py' -v
 ```

@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-23 (America/Chicago)
+Last updated: 2026-12-24 (America/Chicago)
 
 ## Completed work
 
@@ -61,6 +61,20 @@ These files implement the Day 5 Session 1 offline flow evaluator. Session 1 stat
 - Applied ChatGPT Session 1 review corrections for unsupported-feature handling, ruleset-structure validation, packet semantics, input validation, tests, and the preliminary report.
 
 The genuine fixture SHA-256 is `259e2d60dbd4c562aa6d658c803e954bdac58cbeead12b13ccd691f0eae94368`.
+
+### Day 6 files written on the Windows working copy
+
+These files implement bounded structural risk analysis and reporting. Day 6 Ubuntu verification later succeeded in the isolated Ubuntu VM.
+
+- Added `analyzer/checks.py`.
+- Updated `analyzer/model.py` with bounded `covers()`.
+- Updated `analyzer/parser.py`, `analyzer/evaluator.py`, and `analyzer/main.py` for structural findings, JSON reporting, and nested-input handling.
+- Expanded `tests/test_analyzer.py`.
+- Updated `docs/analyzer.md`.
+- Applied ChatGPT and Claude Day 6 review corrections in the same working copy.
+- Applied the final targeted PREROUTING-safety and exclusive JSON-output corrections. Proven bypasses are WEAKNESS. Unproven safety is UNKNOWN.
+
+The genuine ruleset fixture, expected flows, and approved firewall snapshot were not modified.
 
 ## Tests performed
 
@@ -185,6 +199,43 @@ The genuine ruleset fixture is unchanged.
 
 Day 5 Session 1 is complete.
 
+### Day 6 Ubuntu results
+
+These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026. They are Day 6 static structural analysis and offline unit-test results performed inside Ubuntu. They are not Day 4 traffic-validation results. They are not Day 5 Session 1 results. They are distinct from Claude's independent scratch-environment verification, including the randomized 12,000-rule-pair coverage testing. Raw Day 6 report files remain inside the VM and have not been transferred into the Windows repository. This document does not reconstruct those files.
+
+- 11/11 transfer file SHA-256 checks passed on read-only optical media, after copying, and after testing
+- 68/68 unit tests passed in 0.175 seconds. The user confirmed exit code 0. The saved test output was independently visible in the screenshot
+- Analyzer exit code 0
+- 28/28 eligible static flows matched their expected verdict and deciding rule
+- 2/2 representative TCP reply packets matched
+- Three runtime-only records explicitly excluded
+- Zero flow, reply, or structural violations, weaknesses, or unknowns
+- Zero provisional results and findings
+- Eight informational structural findings
+- Valid JSON report confirmed using `json.tool`
+- No network traffic sent
+
+Evidence directory: `~/aegis-day6/`
+
+- `unit-tests.txt` SHA-256: `bd5270aac4bc45db6867f846f2ef369c4acc9159f4d62c4f0c7b22c957764130`
+- `analyzer-report.txt` SHA-256: `646da648bcc0b468e5983953dc6276ca7482f93b67b06887918d6e6d986b8074`
+- `analyzer-report.json` SHA-256: `c7bd65bcde84ccef7795dd7b30ff614060b4cf269884ad730a96a5c4e81012fe`
+
+The genuine ruleset fixture is unchanged.
+
+Day 6 mutation tests were offline tests against copied configurations. They were not live network experiments. The analyzer remains bounded to the documented Aegis policy subset. A clean report does not prove universal firewall security.
+
+Day 6 Ubuntu verification is complete.
+
+### Claude Day 6 independent scratch-environment verification
+
+Claude's independent scratch-environment verification is distinct from the actual Aegis VM results above. Scratch-environment results are not Aegis VM evidence.
+
+- Claude reported that the pre-correction 48 unit tests passed in an independent scratch environment. That result does not cover the later review corrections.
+- Claude reported that all 63 unit tests of the pre-final-correction revision passed in an independent scratch environment. That result does not cover the later PREROUTING-safety and exclusive-output corrections.
+- Claude's final independent verification of the corrected revision reported 68/68 tests passed on Python 3.12.3, with zero skipped and exit code 0. That result is independent scratch-environment evidence. It is not actual Aegis VM evidence.
+- Claude's independent scratch-environment verification included randomized 12,000-rule-pair coverage testing. That testing is not Aegis VM evidence.
+
 ## Unresolved issues
 
 - Review of the revised Day 2 files is pending.
@@ -192,16 +243,16 @@ Day 5 Session 1 is complete.
 - Day 4 Ctrl+C interruption verification was attempted, but execution and separate evidence were not confirmed.
 - Live-connection anti-spoofing is not implemented.
 - Weakened-policy runtime experiments remain pending.
-- Day 6 structural risk checks and final reporting remain pending.
-- Day 5 Session 1 is complete. Do not treat Session 1 as a completed structural risk analyzer.
+- Day 5 Session 1 is complete. Day 6 structural analysis is a later milestone.
+- Day 6 Windows implementation work did not execute the analyzer or unit tests, because no usable Python interpreter was available on the Windows host. The later Ubuntu results above are the actual Day 6 Aegis VM evidence.
+- Claude scratch-environment results remain distinct from actual Aegis VM evidence.
 - `docs/security-requirements.md`, `docs/learning-log.md`, and `AI-USAGE.md` were not present in the working copy and were not created.
 - `SIGKILL` cannot be handled by the baseline cleanup traps.
 - OUTPUT policy accept is an intentional MVP limitation.
 
 ## Next steps
 
-1. Keep Day 3 results, Claude scratch-environment results, actual Day 4 Aegis VM traffic-validation results, and actual Day 5 Session 1 Ubuntu static-evaluation results distinct.
+1. Keep Day 3 results, Claude scratch-environment results, actual Day 4 Aegis VM traffic-validation results, actual Day 5 Session 1 Ubuntu static-evaluation results, and actual Day 6 Ubuntu structural-analysis results distinct.
 2. Carry forward Day 4 interruption verification. Do not treat the attempted Ctrl+C test as confirmed.
 3. Carry forward live-connection anti-spoofing and weakened-policy runtime experiments.
-4. Carry forward Day 6 structural risk checks and final reporting.
-5. Record any later actual results. Do not invent results. Do not reconstruct the raw Day 5 VM report files.
+4. Record any later actual results. Do not invent results. Do not reconstruct the raw Day 5 or Day 6 VM report files.

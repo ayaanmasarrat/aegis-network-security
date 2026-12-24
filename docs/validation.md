@@ -4,7 +4,7 @@ This document describes the Day 4 runtime validation suite. The suite checks tha
 
 The normal Day 4 validation milestone is complete. The confirmed VM results below are user-reported actual Aegis VM evidence. Claude scratch-environment results are not Aegis VM evidence. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository.
 
-This is runtime firewall validation. Day 5 Session 1 static flow evaluation is implemented and verified. Day 6 structural risk analysis remains pending.
+This is runtime firewall validation. Day 5 Session 1 static flow evaluation is implemented and verified. Day 6 structural risk analysis is implemented and verified as offline analysis. Day 6 results are not Day 4 runtime traffic-validation results.
 
 ## Purpose
 
@@ -169,7 +169,7 @@ Selected captures are taken inside `aeg-fw` on internal interfaces only:
 
 Captures use flow-specific filters. The engine waits until `tcpdump` reports that it is listening, then records readiness, process exit status, read status, matching ingress and egress observations, and kernel capture-drop statistics. Missing or invalid capture evidence is not treated as successful capture validation. Captures can still miss packets if startup is late. Capture files are supporting evidence, not a replacement for counter checks.
 
-A read-only nftables JSON export is stored as `nftables-ruleset.json`. Day 5 Session 1 uses a genuine VM-derived copy of that export as the offline analyzer fixture. Day 6 structural risk analysis remains pending.
+A read-only nftables JSON export is stored as `nftables-ruleset.json`. Day 5 Session 1 uses a genuine VM-derived copy of that export as the offline analyzer fixture. Day 6 structural analysis reuses that fixture. Day 6 Ubuntu verification is complete and is recorded in `docs/analyzer.md`. Day 6 mutation tests were offline tests against copied configurations. They were not live network experiments.
 
 ## Results and evidence contents
 
@@ -246,11 +246,35 @@ The suite does not use indiscriminate process termination.
 - Connection tracking is cleared once before traffic testing, while forwarding is still disabled.
 - An overall `PASS` requires every essential test to pass, successful cleanup, a successful final policy comparison, and a successful VM root firewall comparison. Only the optional IPv6 packet test may be skipped, and only when inspection succeeds and IPv6 link-local addresses are absent.
 - Live-connection anti-spoofing and weakened-policy experiments remain pending.
-- Day 5 Session 1 static flow evaluation is implemented and verified. Day 6 structural risk analysis remains pending.
+- Day 5 Session 1 static flow evaluation is implemented and verified. Day 6 structural risk analysis is implemented and verified as offline analysis. A clean Day 6 report does not prove universal firewall security.
 
 ## Day 5 compatibility
 
-`tests/expected_flows.json` records source, destination, interfaces where relevant, protocol, port, expected result, and expected counter information. Day 5 Session 1 reuses those flow records for offline static evaluation. Day 6 structural risk analysis remains pending. See `docs/analyzer.md`.
+`tests/expected_flows.json` records source, destination, interfaces where relevant, protocol, port, expected result, and expected counter information. The analyzer reuses those records for static flow evaluation and topology. Structural authorization patterns are explicitly defined for the bounded Aegis policy. They are not dynamically derived from the flow file. See `docs/analyzer.md`.
+
+## Day 6 Ubuntu results
+
+These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026. They are Day 6 static structural analysis and offline unit-test results. They are not Day 4 traffic-validation results. They are not Day 5 Session 1 results. Claude scratch-environment results, including the randomized 12,000-rule-pair coverage testing, are not Aegis VM evidence. Raw Day 6 report files remain inside the VM and have not been transferred into the Windows repository. This document does not reconstruct those files.
+
+- 11/11 transfer file SHA-256 checks passed on read-only optical media, after copying, and after testing
+- 68/68 unit tests passed in 0.175 seconds. The user confirmed exit code 0. The saved test output was independently visible in the screenshot
+- Analyzer exit code 0
+- 28/28 eligible static flows matched their expected verdict and deciding rule
+- 2/2 representative TCP reply packets matched
+- Three runtime-only records explicitly excluded
+- Zero flow, reply, or structural violations, weaknesses, or unknowns
+- Zero provisional results and findings
+- Eight informational structural findings
+- Valid JSON report confirmed using `json.tool`
+- No network traffic sent
+
+Evidence directory: `~/aegis-day6/`
+
+- `unit-tests.txt` SHA-256: `bd5270aac4bc45db6867f846f2ef369c4acc9159f4d62c4f0c7b22c957764130`
+- `analyzer-report.txt` SHA-256: `646da648bcc0b468e5983953dc6276ca7482f93b67b06887918d6e6d986b8074`
+- `analyzer-report.json` SHA-256: `c7bd65bcde84ccef7795dd7b30ff614060b4cf269884ad730a96a5c4e81012fe`
+
+Day 6 mutation tests were offline tests against copied configurations. They were not live network experiments.
 
 ## Status distinction
 
@@ -259,5 +283,5 @@ The suite does not use indiscriminate process termination.
 - The normal Day 4 validation milestone is complete.
 - Interruption verification and weakened-policy testing are carried forward.
 - Day 5 Session 1 static flow evaluation is implemented and verified.
-- Day 6 structural risk analysis remains pending.
+- Day 6 structural risk analysis is implemented and verified as offline analysis.
 - The Day 4 results in this document remain historical runtime traffic-validation evidence.

@@ -1,5 +1,125 @@
 # AI contributions
 
+## Day 6 documentation update (2026-12-24)
+
+An AI coding assistant updated Day 6 documentation in the local Aegis repository working copy after the user reported confirmed Ubuntu results.
+
+### What the assistant did
+
+- Read the existing Day 2 through Day 6 documentation before making changes.
+- Updated `README.md`, `PROJECT_STATUS.md`, `docs/analyzer.md`, `docs/architecture.md`, `docs/validation.md`, and this contribution log.
+- Recorded only the Day 6 results confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026.
+- Distinguished those actual Aegis VM results from Claude's independent scratch-environment verification, including the randomized 12,000-rule-pair coverage testing.
+
+### What the assistant did not do
+
+- Did not modify analyzer implementation files, tests, the genuine fixture, expected flows, approved snapshot, firewall policies, or Git history.
+- Did not stage, commit, push, pull, merge, or publish Git changes.
+- Did not rerun the analyzer or unit tests for this documentation update.
+- Did not transfer, reconstruct, or fabricate the raw Day 6 VM report files.
+- Did not treat Claude scratch-environment results as Aegis VM evidence.
+- Did not claim that weakened-policy runtime experiments, live-connection anti-spoofing, or interruption verification were completed.
+
+### Test status
+
+The assistant did not execute the Day 6 analyzer during this documentation update.
+
+The following Day 6 results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026. They are static structural analysis and offline unit-test results performed inside Ubuntu. They are not Day 4 traffic-validation results. They are not Day 5 Session 1 results. Claude scratch-environment results, including the randomized 12,000-rule-pair coverage testing, are not Aegis VM evidence. Raw Day 6 report files remain inside the VM and have not been transferred to Windows.
+
+- 11/11 transfer file SHA-256 checks passed on read-only optical media, after copying, and after testing
+- 68/68 unit tests passed in 0.175 seconds. The user confirmed exit code 0. The saved test output was independently visible in the screenshot
+- Analyzer exit code 0
+- 28/28 eligible static flows matched their expected verdict and deciding rule
+- 2/2 representative TCP reply packets matched
+- Three runtime-only records explicitly excluded
+- Zero flow, reply, or structural violations, weaknesses, or unknowns
+- Zero provisional results and findings
+- Eight informational structural findings
+- Valid JSON report confirmed using `json.tool`
+- No network traffic sent
+
+Evidence directory: `~/aegis-day6/`
+
+- `unit-tests.txt` SHA-256: `bd5270aac4bc45db6867f846f2ef369c4acc9159f4d62c4f0c7b22c957764130`
+- `analyzer-report.txt` SHA-256: `646da648bcc0b468e5983953dc6276ca7482f93b67b06887918d6e6d986b8074`
+- `analyzer-report.json` SHA-256: `c7bd65bcde84ccef7795dd7b30ff614060b4cf269884ad730a96a5c4e81012fe`
+
+Day 6 mutation tests were offline tests against copied configurations. They were not live network experiments. The analyzer remains bounded to the documented Aegis policy subset. A clean report does not prove universal firewall security.
+
+Day 6 Ubuntu verification is complete. Weakened-policy runtime experiments, live-connection anti-spoofing, and interruption verification remain pending. Previously verified Day 2 through Day 5 results remain distinct from these Day 6 results.
+
+## Day 6 final targeted correction (2026-12-24)
+
+An AI coding assistant applied the final targeted Day 6 correction in the local Aegis repository working copy.
+
+### What the assistant did
+
+- Required PREROUTING accept safety to be proven; otherwise the finding is UNKNOWN and the analysis is incomplete.
+- Changed JSON report writing to exclusive file creation.
+- Added regression tests for unproven PREROUTING accepts, a post-drop accept, and exclusive output creation.
+- Updated `docs/analyzer.md`, `PROJECT_STATUS.md`, and this contribution log.
+
+### What the assistant did not do
+
+- Did not modify the genuine fixture, expected flows, approved snapshot, or firewall policy.
+- Did not run live firewall experiments.
+- Did not install dependencies.
+- Did not stage, commit, push, pull, merge, or publish Git changes.
+- Did not claim that the final corrected tests passed.
+- Did not claim Ubuntu verification.
+
+### Test status
+
+The assistant did not execute the final corrected analyzer or unit tests on the Windows host, because no usable Python interpreter was available there.
+
+Claude reported that all 63 unit tests of the pre-final-correction revision passed in an independent scratch environment. That result is independent scratch-environment evidence. It is not Aegis VM evidence, and it does not cover this final correction.
+
+## Day 6 review corrections (2026-12-24)
+
+An AI coding assistant applied the consolidated ChatGPT and Claude Day 6 review corrections in the local Aegis repository working copy.
+
+### What the assistant did
+
+- Corrected TCP flag coverage, ICMP negation, connection-state list handling, payload-key validation, OUTPUT analysis, input/CLI errors, JSON output protection, and reporting safeguards.
+- Added regression tests for the review mutations.
+- Updated preliminary analyzer documentation.
+
+### What the assistant did not do
+
+- Did not modify the genuine fixture, expected flows, approved snapshot, or firewall policy.
+- Did not run live networking commands or load weakened policies.
+- Did not install Python or dependencies.
+- Did not stage, commit, push, pull, merge, or publish Git changes.
+- Did not claim Ubuntu verification of the corrected Day 6 analyzer.
+
+### Test status
+
+The assistant did not execute the corrected analyzer or unit tests on the Windows host, because no usable Python interpreter was available there. Claude's earlier scratch-environment run of the pre-correction 48 tests is not Aegis VM evidence and is not a result for these corrections.
+
+## Day 6 implementation (2026-12-24)
+
+An AI coding assistant drafted the Day 6 structural analyzer files in the local Aegis repository working copy.
+
+### What the assistant did
+
+- Read the existing Day 5 analyzer, tests, fixture, expected flows, and project documentation before making changes.
+- Created `analyzer/checks.py`.
+- Updated `analyzer/model.py`, `analyzer/parser.py`, `analyzer/evaluator.py`, `analyzer/main.py`, and `tests/test_analyzer.py`.
+- Updated preliminary documentation in `docs/analyzer.md`, `README.md`, `PROJECT_STATUS.md`, `docs/architecture.md`, `docs/validation.md`, and this contribution log.
+
+### What the assistant did not do
+
+- Did not modify the genuine ruleset fixture, expected flows, approved firewall snapshot, or firewall policy.
+- Did not run nftables, namespace, routing, forwarding, or other networking commands.
+- Did not execute weakened firewall policies.
+- Did not install dependencies or software.
+- Did not stage, commit, push, pull, merge, or publish Git changes.
+- Did not claim Ubuntu VM verification of the Day 6 analyzer.
+
+### Test status
+
+The assistant did not execute the Day 6 analyzer or unit tests on the Windows host, because no usable Python interpreter was available there. No Day 6 test result is claimed.
+
 ## Day 5 Session 1 documentation update (2026-12-23)
 
 An AI coding assistant updated Day 5 Session 1 documentation in the local Aegis repository working copy after the user reported confirmed Ubuntu results.
