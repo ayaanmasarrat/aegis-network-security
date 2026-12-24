@@ -1,5 +1,78 @@
 # AI contributions
 
+## Day 7 documentation and portfolio preparation (2026-12-24)
+
+An AI coding assistant prepared Day 7 documentation in the local Aegis repository working copy.
+
+### What the assistant did
+
+- Read the existing Day 2 through Day 6 documentation, firewall policy, expected flows, analyzer sources, and unit-test names before making changes.
+- Confirmed the working tree was clean at commit `b89524003202cc97b5109c708ae3c17d8d580fa8`.
+- Confirmed the genuine fixture SHA-256 `259e2d60dbd4c562aa6d658c803e954bdac58cbeead12b13ccd691f0eae94368` and approved snapshot SHA-256 `9a7e74299ce21dadfaa7554e1d94d36e89f3de11110c9b50ada4c99d0f0d921d`.
+- Reorganized `README.md` into a project overview.
+- Added Mermaid diagrams to `README.md`, `docs/architecture.md`, and `docs/analyzer.md`.
+- Created `docs/security-requirements.md` and `docs/demo.md`.
+- Updated `PROJECT_STATUS.md` and this contribution log.
+- Preserved historical Day 2 through Day 6 evidence in the existing detailed documentation.
+
+### What the assistant did not do
+
+- Did not modify analyzer implementation files, tests, the genuine fixture, expected flows, approved snapshot, firewall policies, or Git history.
+- Did not stage, commit, push, pull, merge, or publish Git changes.
+- Did not execute networking commands.
+- Did not rerun the analyzer, unit tests, or runtime validation.
+- Did not transfer, reconstruct, or fabricate raw VM report files, screenshots, or terminal transcripts.
+- Did not treat Claude scratch-environment results as Aegis VM evidence.
+- Did not claim that weakened-policy runtime experiments, live-connection anti-spoofing, or interruption verification were completed.
+- Did not create `docs/learning-log.md` or `AI-USAGE.md`.
+
+### Test status
+
+The assistant did not execute the analyzer or unit tests during this documentation work, because no usable Python interpreter was available on the Windows host.
+
+Day 7 used only previously recorded verified results: Day 4 runtime validation 31/31 on the second and third runs, Day 6 static evaluation 28/28 eligible flows and 2/2 representative replies, and Day 6 unit tests 68/68. Those 31 Day 4 scenarios are 28 traffic probes, 2 policy snapshot comparisons, and 1 IPv6 forwarding configuration check. Those results remain distinct from one another. The first Day 4 run remains recorded as 30 PASS and 1 ERROR.
+
+ChatGPT and Claude provisionally accepted the Day 7 documentation. There were zero Critical or High findings.
+
+## Day 7 review corrections (2026-12-24)
+
+An AI coding assistant applied the authorized Day 7 documentation corrections in the local Aegis repository working copy after ChatGPT and Claude reviews.
+
+### What the assistant did
+
+- Documented the analyzer invalid-state limitation in `docs/security-requirements.md` and `docs/analyzer.md`, attributing Claude's scratch-environment observation that removing either invalid-state drop rule from a copied configuration still produces a clean report with exit code 0.
+- Clarified that the 31/31 Day 4 scenarios are 28 traffic probes, 2 policy snapshot comparisons, and 1 IPv6 forwarding configuration check.
+- Corrected the topology diagrams in `README.md` and `docs/architecture.md` so inter-zone policy is shown in a matrix rather than as endpoint-to-endpoint arrows that bypass the firewall.
+- Clarified the analyzer workflow diagrams in `README.md` and `docs/analyzer.md`.
+- Updated `docs/demo.md` for VM rehearsal, integrity checks, expected report fields, and mutation-test success criteria.
+- Completed requirement-to-evidence mapping in `docs/security-requirements.md`.
+- Updated obsolete Day 6 milestone wording and Day 2 review status in `PROJECT_STATUS.md`.
+- Improved the recruiter README with the project differentiator, mutation-test example, spoof-probe scope, prerequisites, and ownership statement.
+- Recorded Claude's independent Day 7 scratch-environment review in `PROJECT_STATUS.md` and this contribution log.
+- Preserved dated historical contribution entries.
+
+### What the assistant did not do
+
+- Did not modify analyzer implementation files, tests, the genuine fixture, expected flows, approved snapshot, firewall policies, or Git history.
+- Did not stage, commit, push, pull, merge, or publish Git changes.
+- Did not execute networking commands.
+- Did not rerun the analyzer, unit tests, or runtime validation.
+- Did not fix the analyzer invalid-state detection limitation.
+- Did not treat Claude scratch-environment results as Aegis VM evidence.
+- Did not claim a separate ChatGPT reassessment of the revised Day 2 files.
+
+### Reviews
+
+- ChatGPT and Claude provisionally accepted the Day 7 documentation. There were zero Critical or High findings.
+- Claude reported independent scratch-environment results on Python 3.12.3: 68/68 unit tests passed; 28/28 eligible static flows matched; 2/2 representative replies matched; zero violations, weaknesses, or unknowns; eight INFO findings; and the focused mutation unittest successfully ran exactly one test.
+- Claude also reported Python 3.13 checks for valid JSON output, existing-output refusal, and the invalid-state detection limitation.
+- Those Claude results are independent scratch-environment evidence. They are not new Aegis VM evidence.
+- Final acceptance remains with ChatGPT, Claude, and Ayaan.
+
+### Test status
+
+The assistant did not execute the analyzer or unit tests during these documentation corrections, because no usable Python interpreter was available on the Windows host. No new Aegis VM results are claimed.
+
 ## Day 6 documentation update (2026-12-24)
 
 An AI coding assistant updated Day 6 documentation in the local Aegis repository working copy after the user reported confirmed Ubuntu results.

@@ -1,6 +1,6 @@
 # Aegis architecture
 
-This document describes the isolated lab topology used by Aegis. Day 2 covers namespace wiring and a controlled forwarding baseline. Day 3 adds an nftables policy loaded only in `aeg-fw`. Day 4 adds a runtime validation suite. The normal Day 4 validation milestone is complete. Day 5 Session 1 adds an offline static flow evaluator. Day 6 adds bounded structural risk checks. Day 6 Ubuntu verification is complete.
+This document describes the isolated lab topology used by Aegis. Day 2 covers namespace wiring and a controlled forwarding baseline. Day 3 adds an nftables policy loaded only in `aeg-fw`. Day 4 adds a runtime validation suite. The normal Day 4 validation milestone is complete. Day 5 Session 1 adds an offline static flow evaluator. Day 6 adds bounded structural risk checks. Day 6 Ubuntu verification is complete. Day 7 adds a GitHub-renderable topology diagram. Historical results below are unchanged.
 
 ## Purpose
 
@@ -39,6 +39,40 @@ aeg-emp:eth0  10.10.10.10/24 ---- fw-emp  10.10.10.1/24 :aeg-fw
 aeg-srv:eth0  10.10.20.10/24 ---- fw-srv  10.10.20.1/24 :aeg-fw
 aeg-gst:eth0  10.10.30.10/24 ---- fw-gst  10.10.30.1/24 :aeg-fw
 ```
+
+```mermaid
+flowchart LR
+    emp["Employee aeg-emp<br/>eth0 10.10.10.10/24"]
+    gst["Guest aeg-gst<br/>eth0 10.10.30.10/24"]
+    srv["Server aeg-srv<br/>eth0 10.10.20.10/24"]
+
+    subgraph fw["Firewall aeg-fw"]
+        fwemp["fw-emp<br/>10.10.10.1/24"]
+        fwgst["fw-gst<br/>10.10.30.1/24"]
+        fwsrv["fw-srv<br/>10.10.20.1/24"]
+        policy["table inet aegis"]
+    end
+
+    emp ---|"veth"| fwemp
+    gst ---|"veth"| fwgst
+    srv ---|"veth"| fwsrv
+    fwemp --- policy
+    fwgst --- policy
+    fwsrv --- policy
+```
+
+Inter-zone policy after the firewall is loaded. Every path below is forwarded through `aeg-fw`. Established or related return traffic is accepted by FORWARD after IPv6 and invalid-state drops.
+
+| Direction | New traffic | Established/related |
+| --- | --- | --- |
+| Employee to server | TCP/443 allowed only as a new connection with an initiating SYN. Other new traffic is denied. | Allowed |
+| Employee to guest | Denied | Allowed |
+| Guest to server | Denied | Allowed |
+| Guest to employee | Denied | Allowed |
+| Server to employee | Denied | Allowed |
+| Server to guest | Denied | Allowed |
+
+Each endpoint may ping its own firewall gateway. Requirement mapping is in `docs/security-requirements.md`.
 
 The setup command for each pair is equivalent to:
 

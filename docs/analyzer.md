@@ -10,6 +10,34 @@ The analyzer reads an nftables JSON export and `tests/expected_flows.json`. It b
 
 An allow result means the exported policy permits that packet. It does not prove that routing, forwarding, or the destination service works.
 
+```mermaid
+flowchart TD
+    json["nftables JSON export"]
+    flows["tests/expected_flows.json"]
+    main["analyzer/main.py<br/>orchestrates parsing, evaluation,<br/>structural checks, and reporting"]
+    parser["analyzer/parser.py"]
+    evaluator["analyzer/evaluator.py<br/>consumes parsed ruleset and flows"]
+    checks["analyzer/checks.py<br/>consumes parsed ruleset and flows"]
+    model["analyzer/model.py<br/>shared modeling and matching library"]
+    terminal["terminal report"]
+    jsonreport["JSON report"]
+
+    json --> main
+    flows --> main
+    main --> parser
+    parser --> evaluator
+    parser --> checks
+    evaluator --> main
+    checks --> main
+    main --> terminal
+    main --> jsonreport
+    model -.-> parser
+    model -.-> evaluator
+    model -.-> checks
+```
+
+`analyzer/main.py` orchestrates the run. `analyzer/model.py` is a shared library used by the parser, evaluator, and structural checks. It is not a separate sequential processing stage. The evaluator and structural checks consume the parsed ruleset and expected-flow data.
+
 ## Current scope
 
 The analyzer implements:
@@ -208,6 +236,7 @@ Claude's independent scratch-environment verification is distinct from the actua
 - A rule hidden by several earlier rules together is not reported.
 - A rule made unreachable by a different chain is not reported.
 - Later spoofed packets inside a live connection are outside this static check.
+- The analyzer parses `ct state invalid`, but it does not require the presence of `input-deny-invalid` or `fwd-deny-invalid` through a dedicated structural check. Claude independently confirmed, in a scratch-environment review, that removing either rule separately from a copied configuration still produces a clean analyzer report with exit code 0. That observation is Claude scratch-environment evidence. Dedicated runtime invalid-state probes remain unimplemented.
 - Day 6 mutation tests were offline tests against copied configurations. They were not live network experiments.
 - Weakened-policy runtime experiments remain pending.
 - Live-connection anti-spoofing remains pending.
