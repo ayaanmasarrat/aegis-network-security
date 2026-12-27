@@ -12,8 +12,8 @@ Day 7 reorganized presentation documents. Implementation files, tests, firewall 
 - Added GitHub-renderable Mermaid diagrams for the namespace topology and the offline analyzer workflow in `README.md`, `docs/architecture.md`, and `docs/analyzer.md`.
 - Created `docs/security-requirements.md` mapping actual Aegis requirements to firewall controls, Day 4 runtime validation, and Day 5/Day 6 static or structural checks. Verified requirements are distinguished from limitations and untested runtime scenarios.
 - Created `docs/demo.md` as a two-to-three-minute demonstration runbook with preparation, offline commands, expected documented outcomes, an approved-policy analyzer demonstration, a focused offline mutation-test demonstration, historical runtime evidence, and a fallback path.
-- Historical Day 2 through Day 6 evidence remains in `PROJECT_STATUS.md`, `docs/architecture.md`, `docs/validation.md`, `docs/analyzer.md`, and `docs/ai-contributions.md`.
-- After ChatGPT and Claude reviews provisionally accepted the Day 7 documentation, authorized documentation-only corrections were applied. Those corrections cover the analyzer invalid-state limitation, 31-scenario evidence classification, topology and analyzer diagrams, demo reproducibility, requirement mapping, recruiter README wording, and review attribution.
+- Historical Day 2 through Day 6 evidence remains in `PROJECT_STATUS.md`, `docs/architecture.md`, `docs/validation.md`, and `docs/analyzer.md`. Ownership and AI usage are recorded in `docs/ai-contributions.md`.
+- Following independent reviews by ChatGPT and Claude, I directed and approved documentation-only corrections with Cursor's assistance. Those corrections cover the analyzer invalid-state limitation, 31-scenario evidence classification, topology and analyzer diagrams, demo reproducibility, requirement mapping, recruiter README wording, and review attribution. Final project acceptance remained my responsibility.
 
 The genuine fixture SHA-256 remains `259e2d60dbd4c562aa6d658c803e954bdac58cbeead12b13ccd691f0eae94368`. The approved snapshot SHA-256 remains `9a7e74299ce21dadfaa7554e1d94d36e89f3de11110c9b50ada4c99d0f0d921d`.
 
@@ -29,7 +29,7 @@ These items were observed manually in the isolated lab on Day 2. They are manual
 
 Disabling IP forwarding prevented inter-endpoint routing in those manual checks. That result is not a firewall security policy. The firewall's own interface addresses may still be reachable from different zones. Guest-to-employee success with forwarding enabled was a routing sanity check, not an approved security policy.
 
-### Day 2 files written on the Windows working copy
+### Day 2 implementation
 
 - Added `lab/setup.sh`, `lab/teardown.sh`, `lab/common.sh`, and `tests/baseline.sh`.
 - Added `docs/architecture.md`, `docs/ai-contributions.md`, `PROJECT_STATUS.md`, and `README.md`.
@@ -38,7 +38,7 @@ Disabling IP forwarding prevented inter-endpoint routing in those manual checks.
 
 The Day 2 networking baseline is complete.
 
-### Day 3 files written on the Windows working copy
+### Day 3 implementation
 
 - Added `firewall/aegis.nft` with `table inet aegis`.
 - Added `lab/apply-firewall.sh` to syntax-check and load that policy only inside `aeg-fw`.
@@ -48,7 +48,7 @@ The Day 2 networking baseline is complete.
 
 The Day 4 validation suite and the Python analyzer were not implemented on Day 3.
 
-### Day 4 files written on the Windows working copy
+### Day 4 implementation
 
 These files implement the Day 4 validation suite. The normal Day 4 validation milestone is complete. Interruption verification and weakened-policy testing are carried forward.
 
@@ -63,7 +63,7 @@ These files implement the Day 4 validation suite. The normal Day 4 validation mi
 
 The Python analyzer was not implemented. Weakened-policy execution was not implemented.
 
-### Day 5 Session 1 files written on the Windows working copy
+### Day 5 Session 1 implementation
 
 These files implement the Day 5 Session 1 offline flow evaluator. Session 1 static evaluation and unit testing later succeeded in the isolated Ubuntu VM. At the time these Day 5 files were written, Day 6 structural risk checks and final reporting were not yet implemented. Day 6 later implemented and verified those checks.
 
@@ -75,7 +75,7 @@ These files implement the Day 5 Session 1 offline flow evaluator. Session 1 stat
 
 The genuine fixture SHA-256 is `259e2d60dbd4c562aa6d658c803e954bdac58cbeead12b13ccd691f0eae94368`.
 
-### Day 6 files written on the Windows working copy
+### Day 6 implementation
 
 These files implement bounded structural risk analysis and reporting. Day 6 Ubuntu verification later succeeded in the isolated Ubuntu VM.
 
@@ -84,7 +84,7 @@ These files implement bounded structural risk analysis and reporting. Day 6 Ubun
 - Updated `analyzer/parser.py`, `analyzer/evaluator.py`, and `analyzer/main.py` for structural findings, JSON reporting, and nested-input handling.
 - Expanded `tests/test_analyzer.py`.
 - Updated `docs/analyzer.md`.
-- Applied ChatGPT and Claude Day 6 review corrections in the same working copy.
+- Applied ChatGPT and Claude Day 6 review corrections.
 - Applied the final targeted PREROUTING-safety and exclusive JSON-output corrections. Proven bypasses are WEAKNESS. Unproven safety is UNKNOWN.
 
 The genuine ruleset fixture, expected flows, and approved firewall snapshot were not modified.
@@ -95,9 +95,9 @@ The genuine ruleset fixture, expected flows, and approved firewall snapshot were
 
 The Day 2 ping and TCPDump results above were recorded as manual observations only.
 
-### Day 2 user-reported Ubuntu 24.04.5 LTS results
+### Day 2 Ubuntu 24.04.5 LTS results
 
-The following results were reported by the user from Ubuntu 24.04.5 LTS. They were not observed by the documentation update that recorded them. No packet counts, ping counts, command output, or runtime timestamps were provided beyond these statements.
+I recorded the following results from Ubuntu 24.04.5 LTS. No packet counts, ping counts, command output, or runtime timestamps were added beyond these statements.
 
 - All four Bash scripts passed syntax validation.
 - External VM networking was disconnected and administratively disabled during testing.
@@ -107,11 +107,11 @@ The following results were reported by the user from Ubuntu 24.04.5 LTS. They we
 - Automated teardown successfully removed all four namespaces, associated veth interfaces, and the `/run/aegis` state directory.
 - Manual packet inspection demonstrated ICMP traffic entering and exiting the firewall namespace.
 
-The manual packet-inspection statement is a manual observation. The setup, baseline, forwarding, and teardown statements are automated results reported by the user.
+The manual packet-inspection statement is a manual observation. The setup, baseline, forwarding, and teardown statements are automated results from that Ubuntu run.
 
-### Day 3 user-reported manual results
+### Day 3 manual results
 
-These Day 3 results were reported by the user. They are manual traffic-validation results. They are distinct from the later automation lifecycle and safety-check results.
+These Day 3 results are from my manual traffic validation. They are manual traffic-validation results. They are distinct from the later automation lifecycle and safety-check results.
 
 - Day 3 baseline passed.
 - Complete nftables syntax validation passed.
@@ -126,9 +126,9 @@ These Day 3 results were reported by the user. They are manual traffic-validatio
 - The manual lab was successfully torn down and all four namespaces were removed.
 - The manual ruleset, the active ruleset with counters, and the packet capture were preserved in the Ubuntu VM.
 
-### Day 3 user-reported automation lifecycle and safety-check results
+### Day 3 automation lifecycle and safety-check results
 
-These results were reported by the user from the isolated Ubuntu 24.04.5 LTS VM. They are automation lifecycle and safety-check results. They are distinct from the earlier Day 3 manual traffic validation. They are not comprehensive automated traffic-validation results. No packet counts, ping counts, command output, SHA-256 values, file names, or runtime timestamps were provided beyond these statements.
+I recorded these results from the isolated Ubuntu 24.04.5 LTS VM. They are automation lifecycle and safety-check results. They are distinct from the earlier Day 3 manual traffic validation. They are not comprehensive automated traffic-validation results. No packet counts, ping counts, command output, SHA-256 values, file names, or runtime timestamps were added beyond these statements.
 
 - All six transferred files passed SHA-256 integrity verification.
 - Revised networking baseline completed successfully.
@@ -143,13 +143,13 @@ These results were reported by the user from the isolated Ubuntu 24.04.5 LTS VM.
 - The external interface remained administratively disabled.
 - Manual Day 3 evidence remains preserved inside the VM.
 
-ChatGPT and Claude reviews of the first Day 2 draft were received and the authorized corrections were applied. Claude later reported a reassessment of the revised Day 2 files at commit `4286193` with no corrections required. No separate ChatGPT reassessment of those revised Day 2 files is recorded.
+ChatGPT and Claude independently reviewed the first Day 2 draft, and the review corrections were applied. Claude later reported a reassessment of the revised Day 2 files at commit `4286193` with no corrections required. No separate ChatGPT reassessment of those revised Day 2 files is recorded.
 
-Claude completed an independent Day 3 review. The authorized corrections were applied in this working copy. Any results Claude produced in a review container are not Aegis VM test evidence.
+Claude completed an independent Day 3 review. The review corrections were applied. Any results Claude produced in a review container are not Aegis VM test evidence. Final project acceptance remained my responsibility.
 
 ### Day 4 development static checks
 
-These checks were performed on the Windows working copy during Day 4 implementation. They are not Ubuntu VM runtime results.
+These checks were performed on the Windows host during Day 4 implementation. They are not Ubuntu VM runtime results.
 
 - Working tree started clean at commit `4286193`.
 - Python 3.12 syntax compilation of `tests/firewall_validation.py` succeeded.
@@ -163,9 +163,9 @@ These checks were performed on the Windows working copy during Day 4 implementat
 
 No setup, teardown, baseline, installer, nftables, namespace, forwarding, or validation traffic commands were run on the Windows host during implementation.
 
-### Day 4 user-reported normal validation results
+### Day 4 normal validation results
 
-These results were reported by the user from the isolated Aegis Ubuntu VM. They are actual Aegis VM evidence. They are distinct from Claude's independent scratch-environment results. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository. No packet counts, ping counts, command output, or runtime timestamps were provided beyond these statements.
+I conducted these validation runs in the isolated Aegis Ubuntu VM. They are actual Aegis VM evidence. They are distinct from Claude's independent scratch-environment results. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository. No packet counts, ping counts, command output, or runtime timestamps were added beyond these statements.
 
 - All nine transferred implementation files passed SHA-256 integrity verification inside Ubuntu.
 - The revised setup, baseline, and firewall installer succeeded.
@@ -189,7 +189,7 @@ The normal Day 4 validation milestone is complete. These Day 4 results are actua
 
 ### Day 5 Session 1 Ubuntu results
 
-These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT. They are Day 5 static evaluator and offline unit-test results performed inside Ubuntu. They are not Day 4 traffic-validation results. They are distinct from Claude's independent scratch-environment results. Raw Day 5 report files remain inside the VM and have not been transferred into the Windows repository.
+I conducted this Day 5 Session 1 testing in the isolated Ubuntu VM. These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT. They are Day 5 static evaluator and offline unit-test results performed inside Ubuntu. They are not Day 4 traffic-validation results. They are distinct from Claude's independent scratch-environment results. Raw Day 5 report files remain inside the VM and have not been transferred into the Windows repository.
 
 - Python 3.12.3
 - All eight transferred files verified against their SHA-256 manifest before copying, after copying, and after testing
@@ -214,10 +214,10 @@ Day 5 Session 1 is complete.
 
 ### Day 6 Ubuntu results
 
-These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026. They are Day 6 static structural analysis and offline unit-test results performed inside Ubuntu. They are not Day 4 traffic-validation results. They are not Day 5 Session 1 results. They are distinct from Claude's independent scratch-environment verification, including the randomized 12,000-rule-pair coverage testing. Raw Day 6 report files remain inside the VM and have not been transferred into the Windows repository. This document does not reconstruct those files.
+I conducted this Day 6 testing in the isolated Ubuntu VM. These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026. They are Day 6 static structural analysis and offline unit-test results performed inside Ubuntu. They are not Day 4 traffic-validation results. They are not Day 5 Session 1 results. They are distinct from Claude's independent scratch-environment verification, including the randomized 12,000-rule-pair coverage testing. Raw Day 6 report files remain inside the VM and have not been transferred into the Windows repository. This document does not reconstruct those files.
 
 - 11/11 transfer file SHA-256 checks passed on read-only optical media, after copying, and after testing
-- 68/68 unit tests passed in 0.175 seconds. The user confirmed exit code 0. The saved test output was independently visible in the screenshot
+- 68/68 unit tests passed in 0.175 seconds. I confirmed exit code 0. The saved test output was independently visible in the screenshot
 - Analyzer exit code 0
 - 28/28 eligible static flows matched their expected verdict and deciding rule
 - 2/2 representative TCP reply packets matched
@@ -242,18 +242,18 @@ Day 6 Ubuntu verification is complete.
 
 ### Day 7 documentation checks
 
-These checks were performed on the Windows working copy during Day 7 documentation work. They are file-integrity and documentation checks. They are not new Ubuntu VM runtime results, analyzer results, or unit-test results.
+These checks were performed on the Windows host during Day 7 documentation work. They are file-integrity and documentation checks. They are not new Ubuntu VM runtime results, analyzer results, or unit-test results.
 
 - Working tree started clean at commit `b89524003202cc97b5109c708ae3c17d8d580fa8`.
 - Genuine fixture SHA-256 matched `259e2d60dbd4c562aa6d658c803e954bdac58cbeead12b13ccd691f0eae94368`. Fixture size remained 7,693 bytes.
 - Approved snapshot SHA-256 matched `9a7e74299ce21dadfaa7554e1d94d36e89f3de11110c9b50ada4c99d0f0d921d`. Snapshot size remained 1,873 bytes.
 - No usable Python interpreter was available on the Windows host. The analyzer and unit tests were not executed during Day 7 documentation work.
 - No setup, teardown, baseline, installer, nftables, namespace, forwarding, or validation traffic commands were run.
-- After the authorized review corrections, HEAD remained `b89524003202cc97b5109c708ae3c17d8d580fa8`. Only documentation files differed from that commit. Analyzer, lab, test, and firewall files matched Day 6. Markdown links resolved locally. `git diff --check` reported no whitespace errors.
+- After the review corrections, HEAD remained `b89524003202cc97b5109c708ae3c17d8d580fa8`. Only documentation files differed from that commit. Analyzer, lab, test, and firewall files matched Day 6. Markdown links resolved locally. `git diff --check` reported no whitespace errors.
 
 ### Claude Day 7 independent scratch-environment review
 
-Claude's Day 7 review is independent scratch-environment evidence. These results are not new Aegis VM evidence. ChatGPT and Claude provisionally accepted the Day 7 documentation. There were zero Critical or High findings. Final acceptance remains with ChatGPT, Claude, and Ayaan.
+Claude's Day 7 review is independent scratch-environment evidence. These results are not new Aegis VM evidence. ChatGPT and Claude provided independent review of the Day 7 documentation. There were zero Critical or High findings. Final project acceptance remained my responsibility.
 
 Claude reported the following scratch-environment results on Python 3.12.3:
 
@@ -285,8 +285,8 @@ Claude's independent scratch-environment verification is distinct from the actua
 - Day 5 Session 1 is complete. Day 6 structural analysis is implemented and verified.
 - Day 6 Windows implementation work did not execute the analyzer or unit tests, because no usable Python interpreter was available on the Windows host. The later Ubuntu results above are the actual Day 6 Aegis VM evidence.
 - Claude scratch-environment results remain distinct from actual Aegis VM evidence.
-- `docs/learning-log.md` and `AI-USAGE.md` were not present in the working copy and were not created.
-- Day 7 created `docs/security-requirements.md` and `docs/demo.md`. ChatGPT and Claude provisionally accepted the Day 7 documentation. Authorized documentation corrections were applied. Final acceptance remains with ChatGPT, Claude, and Ayaan.
+- `docs/learning-log.md` and `AI-USAGE.md` were not present in the repository and were not created.
+- Day 7 created `docs/security-requirements.md` and `docs/demo.md`. ChatGPT and Claude provided independent review of the Day 7 documentation. Documentation corrections were applied. Final project acceptance remained my responsibility.
 - Day 7 documentation work did not rerun the analyzer, unit tests, or runtime validation.
 - The analyzer parses `ct state invalid` but does not require either invalid-state drop rule through a dedicated structural check. Dedicated runtime invalid-state probes remain unimplemented.
 - `SIGKILL` cannot be handled by the baseline cleanup traps.
@@ -295,7 +295,7 @@ Claude's independent scratch-environment verification is distinct from the actua
 ## Next steps
 
 1. Keep Day 3 results, Claude scratch-environment results, actual Day 4 Aegis VM traffic-validation results, actual Day 5 Session 1 Ubuntu static-evaluation results, and actual Day 6 Ubuntu structural-analysis results distinct.
-2. Leave final Day 7 acceptance to ChatGPT, Claude, and Ayaan. Do not commit or push from this documentation work.
+2. Final Day 7 acceptance remains my responsibility. ChatGPT and Claude provided independent review.
 3. Carry forward Day 4 interruption verification. The attempted Ctrl+C test remains unconfirmed.
 4. Carry forward live-connection anti-spoofing and weakened-policy runtime experiments.
 5. Record any later actual results. Invented results are not acceptable. Raw Day 5 or Day 6 VM report files remain unreconstructed.

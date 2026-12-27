@@ -2,7 +2,7 @@
 
 This document describes the Day 4 runtime validation suite. The suite checks that the approved firewall policy enforces the expected traffic restrictions in the isolated Aegis network.
 
-The normal Day 4 validation milestone is complete. The confirmed VM results below are user-reported actual Aegis VM evidence. Claude scratch-environment results are not Aegis VM evidence. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository.
+The normal Day 4 validation milestone is complete. The confirmed VM results below are actual Aegis VM evidence from testing I conducted in the isolated Ubuntu environment. Claude scratch-environment results are not Aegis VM evidence. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository.
 
 This is runtime firewall validation. Day 5 Session 1 static flow evaluation is implemented and verified. Day 6 structural risk analysis is implemented and verified as offline analysis. Day 6 results are not Day 4 runtime traffic-validation results.
 
@@ -190,7 +190,7 @@ Do not invent results. Record only output from an actual VM run.
 
 ## Confirmed Aegis VM results
 
-These results were reported by the user from the isolated Aegis Ubuntu VM. They are actual Aegis VM evidence. Claude scratch-environment results are not Aegis VM evidence. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository.
+I conducted these validation runs in the isolated Aegis Ubuntu VM. They are actual Aegis VM evidence. Claude scratch-environment results are not Aegis VM evidence. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository.
 
 - All nine transferred implementation files passed SHA-256 integrity verification inside Ubuntu.
 - The revised setup, baseline, and firewall installer succeeded.
@@ -254,10 +254,10 @@ The suite does not use indiscriminate process termination.
 
 ## Day 6 Ubuntu results
 
-These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026. They are Day 6 static structural analysis and offline unit-test results. They are not Day 4 traffic-validation results. They are not Day 5 Session 1 results. Claude scratch-environment results, including the randomized 12,000-rule-pair coverage testing, are not Aegis VM evidence. Raw Day 6 report files remain inside the VM and have not been transferred into the Windows repository. This document does not reconstruct those files.
+I conducted this Day 6 testing in the isolated Ubuntu VM. These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026. They are Day 6 static structural analysis and offline unit-test results. They are not Day 4 traffic-validation results. They are not Day 5 Session 1 results. Claude scratch-environment results, including the randomized 12,000-rule-pair coverage testing, are not Aegis VM evidence. Raw Day 6 report files remain inside the VM and have not been transferred into the Windows repository. This document does not reconstruct those files.
 
 - 11/11 transfer file SHA-256 checks passed on read-only optical media, after copying, and after testing
-- 68/68 unit tests passed in 0.175 seconds. The user confirmed exit code 0. The saved test output was independently visible in the screenshot
+- 68/68 unit tests passed in 0.175 seconds. I confirmed exit code 0. The saved test output was independently visible in the screenshot
 - Analyzer exit code 0
 - 28/28 eligible static flows matched their expected verdict and deciding rule
 - 2/2 representative TCP reply packets matched
@@ -278,7 +278,7 @@ Day 6 mutation tests were offline tests against copied configurations. They were
 
 ## Status distinction
 
-- Day 3 user-reported automation lifecycle and safety checks remain distinct from Day 4 results.
+- Day 3 automation lifecycle and safety checks remain distinct from Day 4 results.
 - Claude scratch-environment results remain distinct from actual Aegis VM evidence.
 - The normal Day 4 validation milestone is complete.
 - Interruption verification and weakened-policy testing are carried forward.

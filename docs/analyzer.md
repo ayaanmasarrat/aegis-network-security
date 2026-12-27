@@ -168,7 +168,7 @@ If a confirmed violation and an unknown finding both exist, the exit code is `2`
 
 ## Confirmed Ubuntu results
 
-These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT. They are Day 5 static evaluator and offline unit-test results. They are not Day 4 traffic-validation results. They are not Day 6 structural-analyzer results. Claude scratch-environment results are not Aegis VM evidence.
+I conducted this Day 5 Session 1 testing in the isolated Ubuntu VM. These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT. They are Day 5 static evaluator and offline unit-test results. They are not Day 4 traffic-validation results. They are not Day 6 structural-analyzer results. Claude scratch-environment results are not Aegis VM evidence.
 
 - Python 3.12.3
 - All eight transferred files verified against their SHA-256 manifest before copying, after copying, and after testing
@@ -193,10 +193,10 @@ The genuine ruleset fixture is unchanged.
 
 ### Day 6 Ubuntu results
 
-These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026. They are Day 6 static structural analysis and offline unit-test results. They are not Day 4 traffic-validation results. They are not Day 5 Session 1 results. Claude scratch-environment results, including the randomized 12,000-rule-pair coverage testing, are not Aegis VM evidence. Raw Day 6 report files remain inside the VM and have not been transferred to Windows. This document does not reconstruct those files.
+I conducted this Day 6 testing in the isolated Ubuntu VM. These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026. They are Day 6 static structural analysis and offline unit-test results. They are not Day 4 traffic-validation results. They are not Day 5 Session 1 results. Claude scratch-environment results, including the randomized 12,000-rule-pair coverage testing, are not Aegis VM evidence. Raw Day 6 report files remain inside the VM and have not been transferred to Windows. This document does not reconstruct those files.
 
 - 11/11 transfer file SHA-256 checks passed on read-only optical media, after copying, and after testing
-- 68/68 unit tests passed in 0.175 seconds. The user confirmed exit code 0. The saved test output was independently visible in the screenshot
+- 68/68 unit tests passed in 0.175 seconds. I confirmed exit code 0. The saved test output was independently visible in the screenshot
 - Analyzer exit code 0
 - 28/28 eligible static flows matched their expected verdict and deciding rule
 - 2/2 representative TCP reply packets matched

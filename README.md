@@ -185,7 +185,7 @@ The offline analyzer commands above are a separate path. They do not replace thi
 | [docs/validation.md](docs/validation.md) | Day 4 runtime methodology, matrix, evidence, and limitations |
 | [docs/analyzer.md](docs/analyzer.md) | Offline analyzer usage, semantics, evidence, and limitations |
 | [docs/demo.md](docs/demo.md) | Short technical demonstration runbook |
-| [docs/ai-contributions.md](docs/ai-contributions.md) | AI assistance record |
+| [docs/ai-contributions.md](docs/ai-contributions.md) | Project ownership and AI usage |
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | Milestone history, verified results, and unresolved items |
 
 ## Scope and limitations
@@ -201,4 +201,4 @@ The offline analyzer commands above are a separate path. They do not replace thi
 
 ## Project ownership
 
-Ayaan directed the project, executed the isolated Ubuntu VM work, and verified the recorded results. ChatGPT provided architectural guidance. Cursor assisted with implementation and documentation. Claude performed independent review. Implementation code in this repository was produced with that assistance and remains subject to human review.
+I directed the development of Aegis, operated the isolated Ubuntu environment, and verified the recorded results. ChatGPT provided architectural guidance and technical mentorship, Cursor assisted with implementation and documentation, and Claude performed independent technical review. I retained responsibility for engineering decisions, validation, and final project acceptance.

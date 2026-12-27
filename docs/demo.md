@@ -27,7 +27,7 @@ Expected values:
 - `firewall/aegis.approved.txt`: SHA-256 `9a7e74299ce21dadfaa7554e1d94d36e89f3de11110c9b50ada4c99d0f0d921d`, 1,873 bytes
 
 4. Have these documents ready: [README.md](../README.md), [architecture.md](architecture.md), [security-requirements.md](security-requirements.md), [validation.md](validation.md), [analyzer.md](analyzer.md), [../PROJECT_STATUS.md](../PROJECT_STATUS.md).
-5. Prefer the isolated Ubuntu VM with Python 3.12.3 for live analyzer commands. The Windows working copy used for Day 7 documentation had no usable Python interpreter.
+5. Prefer the isolated Ubuntu VM with Python 3.12.3 for live analyzer commands. Day 7 documentation was prepared on a Windows host without a usable Python interpreter.
 6. If the demonstration includes historical runtime evidence, show recorded Day 4 summaries. A full live runtime sequence is longer than this time box and must stay inside the isolated VM.
 
 ## Timed outline

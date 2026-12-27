@@ -150,11 +150,11 @@ The installer reuses isolation and namespace-ownership checks, requires a comple
 | `tests/test_analyzer.py` | Offline unit tests, including Day 6 mutation tests against copied configurations. |
 | `docs/analyzer.md` | Analyzer usage, semantics, evidence, and limitations. |
 
-## User-reported Ubuntu 24.04.5 LTS results
+## Ubuntu 24.04.5 LTS results
 
-The user reported the following results from Ubuntu 24.04.5 LTS. These statements record only what the user reported. They do not add packet counts, ping counts, command output, or timestamps.
+I recorded the following results from Ubuntu 24.04.5 LTS. These statements record only those results. They do not add packet counts, ping counts, command output, or timestamps.
 
-Automated results reported by the user:
+Automated results from that Ubuntu run:
 
 - All four Bash scripts passed syntax validation.
 - External VM networking was disconnected and administratively disabled during testing.
@@ -163,15 +163,15 @@ Automated results reported by the user:
 - IPv4 forwarding was independently verified as disabled after testing.
 - Automated teardown successfully removed all four namespaces, associated veth interfaces, and the `/run/aegis` state directory.
 
-Manual observation reported by the user:
+Manual observation:
 
 - Manual packet inspection demonstrated ICMP traffic entering and exiting the firewall namespace.
 
-These user-reported results are distinct from the earlier Day 2 manual ping and TCPDump observations recorded in `PROJECT_STATUS.md`. The packet-inspection statement above is a manual observation. The syntax, setup, baseline, forwarding, and teardown statements are automated results reported by the user.
+These recorded results are distinct from the earlier Day 2 manual ping and TCPDump observations recorded in `PROJECT_STATUS.md`. The packet-inspection statement above is a manual observation. The syntax, setup, baseline, forwarding, and teardown statements are automated results from that Ubuntu run.
 
-## Day 3 user-reported manual results
+## Day 3 manual results
 
-The user reported these Day 3 manual results. They are manual traffic-validation results. They are distinct from the later automation lifecycle and safety-check results.
+These Day 3 results are from my manual traffic validation. They are manual traffic-validation results. They are distinct from the later automation lifecycle and safety-check results.
 
 - Day 3 baseline passed.
 - Complete nftables syntax validation passed.
@@ -186,9 +186,9 @@ The user reported these Day 3 manual results. They are manual traffic-validation
 - The manual lab was successfully torn down and all four namespaces were removed.
 - The manual ruleset, the active ruleset with counters, and the packet capture were preserved in the Ubuntu VM.
 
-## Day 3 user-reported automation lifecycle and safety-check results
+## Day 3 automation lifecycle and safety-check results
 
-The user reported these results from the isolated Ubuntu 24.04.5 LTS VM. They are automation lifecycle and safety-check results. They are distinct from the earlier Day 3 manual traffic validation. They are not comprehensive automated traffic-validation results. No packet counts, ping counts, command output, SHA-256 values, file names, or runtime timestamps were provided beyond these statements.
+I recorded these results from the isolated Ubuntu 24.04.5 LTS VM. They are automation lifecycle and safety-check results. They are distinct from the earlier Day 3 manual traffic validation. They are not comprehensive automated traffic-validation results. No packet counts, ping counts, command output, SHA-256 values, file names, or runtime timestamps were added beyond these statements.
 
 - All six transferred files passed SHA-256 integrity verification.
 - Revised networking baseline completed successfully.
@@ -205,7 +205,7 @@ The user reported these results from the isolated Ubuntu 24.04.5 LTS VM. They ar
 
 ## Baseline versus later work
 
-The Day 2 networking baseline is complete. Day 3 user-reported automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. The normal Day 4 validation milestone is complete. Day 5 Session 1 static flow evaluation and offline unit testing succeeded in the isolated Ubuntu VM. Day 6 structural analysis, reporting, and offline unit testing succeeded in the isolated Ubuntu VM. Interruption verification, live-connection anti-spoofing, and weakened-policy runtime experiments remain pending.
+The Day 2 networking baseline is complete. Day 3 automation lifecycle and safety checks succeeded in the isolated Ubuntu VM. The normal Day 4 validation milestone is complete. Day 5 Session 1 static flow evaluation and offline unit testing succeeded in the isolated Ubuntu VM. Day 6 structural analysis, reporting, and offline unit testing succeeded in the isolated Ubuntu VM. Interruption verification, live-connection anti-spoofing, and weakened-policy runtime experiments remain pending.
 
 ## Day 4 validation
 
@@ -213,7 +213,7 @@ The Day 2 networking baseline is complete. Day 3 user-reported automation lifecy
 
 The engine records expected and observed outcomes, named counter values, selected filtered packet captures, and cleanup status. Direct suite invocation still performs the required preflight. Details are in `docs/validation.md`.
 
-The user reported these Day 4 results from the isolated Aegis Ubuntu VM. They are actual Aegis VM evidence. Claude scratch-environment results are not Aegis VM evidence. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository.
+I conducted these Day 4 validation runs in the isolated Aegis Ubuntu VM. They are actual Aegis VM evidence. Claude scratch-environment results are not Aegis VM evidence. Raw VM evidence remains in the original validation directories and has not been transferred into the Windows repository.
 
 - All nine transferred implementation files passed SHA-256 integrity verification inside Ubuntu.
 - The revised setup, baseline, and firewall installer succeeded.
@@ -237,7 +237,7 @@ The approved snapshot was reconstructed on Windows and matched the exact origina
 
 The Day 5 Session 1 analyzer reads `tests/fixtures/nftables-ruleset.json` and `tests/expected_flows.json`. It evaluates eligible flows offline and does not send traffic. Details are in `docs/analyzer.md`.
 
-These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT. They are Day 5 static evaluator and offline unit-test results. They are not Day 4 traffic-validation results. Claude scratch-environment results are not Aegis VM evidence. Raw Day 5 report files remain inside the VM and have not been transferred into the Windows repository.
+I conducted this Day 5 Session 1 testing in the isolated Ubuntu VM. These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT. They are Day 5 static evaluator and offline unit-test results. They are not Day 4 traffic-validation results. Claude scratch-environment results are not Aegis VM evidence. Raw Day 5 report files remain inside the VM and have not been transferred into the Windows repository.
 
 - Python 3.12.3
 - All eight transferred files verified against their SHA-256 manifest before copying, after copying, and after testing
@@ -262,10 +262,10 @@ The genuine ruleset fixture is unchanged. SHA-256: `259e2d60dbd4c562aa6d658c803e
 
 The Day 6 analyzer reuses the genuine fixture and expected flows. It adds bounded structural risk checks and JSON reporting. It does not send traffic. Details are in `docs/analyzer.md`.
 
-These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026. They are Day 6 static structural analysis and offline unit-test results. They are not Day 4 traffic-validation results. They are not Day 5 Session 1 results. Claude scratch-environment results, including the randomized 12,000-rule-pair coverage testing, are not Aegis VM evidence. Raw Day 6 report files remain inside the VM and have not been transferred into the Windows repository. This document does not reconstruct those files.
+I conducted this Day 6 testing in the isolated Ubuntu VM. These results were confirmed from actual Aegis Ubuntu VM screenshots reviewed by ChatGPT on December 24, 2026. They are Day 6 static structural analysis and offline unit-test results. They are not Day 4 traffic-validation results. They are not Day 5 Session 1 results. Claude scratch-environment results, including the randomized 12,000-rule-pair coverage testing, are not Aegis VM evidence. Raw Day 6 report files remain inside the VM and have not been transferred into the Windows repository. This document does not reconstruct those files.
 
 - 11/11 transfer file SHA-256 checks passed on read-only optical media, after copying, and after testing
-- 68/68 unit tests passed in 0.175 seconds. The user confirmed exit code 0. The saved test output was independently visible in the screenshot
+- 68/68 unit tests passed in 0.175 seconds. I confirmed exit code 0. The saved test output was independently visible in the screenshot
 - Analyzer exit code 0
 - 28/28 eligible static flows matched their expected verdict and deciding rule
 - 2/2 representative TCP reply packets matched

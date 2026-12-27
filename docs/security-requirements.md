@@ -30,7 +30,7 @@ These requirements protect the Windows host and the VM root namespace. They are 
 
 | ID | Requirement | Firewall control | Runtime validation | Static or structural check | Status |
 | --- | --- | --- | --- | --- | --- |
-| SR-ISO-1 | Lab scripts run only on Linux, inside the isolated Ubuntu VM, with external VM networking disconnected. | Implemented safeguard: `lab/common.sh` isolation checks; setup and baseline fail closed on inspection failure | Day 2 user-reported procedure: external VM networking disconnected and administratively disabled. Day 7 did not reobserve the VM adapters | None. Isolation is a runtime lab property | Implemented safeguard. Verified runtime for the recorded Day 2 isolated-VM procedure. Dedicated negative tests for every isolation failure path were not individually recorded |
+| SR-ISO-1 | Lab scripts run only on Linux, inside the isolated Ubuntu VM, with external VM networking disconnected. | Implemented safeguard: `lab/common.sh` isolation checks; setup and baseline fail closed on inspection failure | Day 2 recorded procedure: external VM networking disconnected and administratively disabled. Day 7 did not reobserve the VM adapters | None. Isolation is a runtime lab property | Implemented safeguard. Verified runtime for the recorded Day 2 isolated-VM procedure. Dedicated negative tests for every isolation failure path were not individually recorded |
 | SR-ISO-2 | Endpoint zones connect only through `aeg-fw`. `aeg-fw` has no upstream gateway and no default route. | Implemented safeguard: `lab/setup.sh` topology; architecture addressing | Topology checks before baseline, install, and Day 4 validation | Expected-flow topology records name the four namespaces and firewall interfaces | Verified runtime through Day 2 setup and baseline, and Day 4 preflight |
 | SR-ISO-3 | IPv4 forwarding stays disabled except during authorized baseline or validation windows, then returns to disabled. | Implemented safeguard: namespace-scoped forwarding restore in baseline, installer, and validation cleanup | Day 2 baseline forwarding restore; Day 4 cleanup | None. Forwarding state is runtime configuration | Verified runtime. Day 4 runs reported forwarding restored to zero |
 | SR-ISO-4 | The VM root ruleset stays unchanged by Aegis install and validation. | Implemented safeguard: installer and validation compare `nft -s list ruleset` in the root namespace | Day 3 load comparison; Day 4 before/after root comparison | None | Verified runtime on the recorded Day 3 and Day 4 runs |
@@ -97,7 +97,7 @@ Day 3 manual traffic checks and Day 3 automation safety checks remain earlier su
 - The analyzer covers a documented nftables subset. `covers()` is bounded. Multi-rule shadowing and cross-chain unreachability are not reported.
 - The analyzer parses `ct state invalid`, but it does not require either invalid-state drop rule through a dedicated structural check. Claude's scratch-environment review recorded that limitation. Dedicated runtime invalid-state probes remain unimplemented.
 - A clean analyzer report is evidence about the exported subset and the recorded expected flows.
-- `docs/learning-log.md` and `AI-USAGE.md` are absent from this working copy.
+- `docs/learning-log.md` and `AI-USAGE.md` are not part of this repository.
 
 ## Untested runtime scenarios
 
